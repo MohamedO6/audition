@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="624" viewBox="0 0 820 624" role="img" aria-label="Audition Scorecard">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0B1120"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#34D399"/>
+    </linearGradient>
+  </defs>
+  <rect width="820" height="624" rx="18" fill="url(#bg)" stroke="#1F2937" stroke-width="1.5"/>
+  <rect x="0" y="0" width="820" height="4" rx="2" fill="url(#accent)"/>
+  <text x="32" y="42" fill="#38BDF8" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif" font-size="12" font-weight="700" letter-spacing="1.6">AUDITION SCORECARD</text>
+  <text x="32" y="72" fill="#F9FAFB" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif" font-size="22" font-weight="700">Motion-graphics launch video (1080p + synced audio)</text>
+  <text x="32" y="96" fill="#9CA3AF" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12">Capability: kinetic-typography motion graphics MP4 with audio</text>
+  <rect x="648" y="28" width="140" height="36" rx="18" fill="#064E3B" stroke="#34D399" stroke-width="1.2"/>
+  <text x="718" y="51" text-anchor="middle" fill="#34D399" font-family="ui-sans-serif,system-ui,sans-serif" font-size="14" font-weight="700">PASS · 4.38/5</text>
+  <rect x="32" y="110" width="756" height="28" rx="8" fill="#162032" stroke="#1E293B"/>
+  <text x="44" y="128" fill="#E5E7EB" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12">Winner: <tspan fill="#34D399" font-weight="700">affaan-m/ecc@video-editing</tspan></text>
+  <rect x="584" y="114" width="194" height="20" rx="6" fill="#451A03"/>
+  <text x="681" y="128" text-anchor="middle" fill="#FBBF24" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" font-weight="700">AUDIT: REVIEW (14 files)</text>
+  <text x="32" y="168" fill="#94A3B8" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700" letter-spacing="1.2">CANDIDATE AUDITION</text>
+  <rect x="32" y="182" width="756" height="24" rx="6" fill="#0F172A"/>
+  <text x="44" y="198" fill="#E2E8F0" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12">heygen-com/hyperframes@hyperframes-…</text>
+  <text x="372" y="198" text-anchor="end" fill="#94A3B8" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11">2.0M</text>
+  <rect x="386" y="185" width="84" height="18" rx="9" fill="#451A03"/>
+  <text x="428" y="198" text-anchor="middle" fill="#FBBF24" font-family="ui-sans-serif,system-ui,sans-serif" font-size="10" font-weight="700">FALLBACK</text>
+  <text x="482" y="198" fill="#9CA3AF" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11.5">Headless Chrome unavailable in sandbox</text>
+  <rect x="32" y="212" width="756" height="24" rx="6" fill="#0F172A"/>
+  <text x="44" y="228" fill="#E2E8F0" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12">affaan-m/ecc@video-editing</text>
+  <text x="372" y="228" text-anchor="end" fill="#94A3B8" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11">24.0K</text>
+  <rect x="386" y="215" width="84" height="18" rx="9" fill="#064E3B"/>
+  <text x="428" y="228" text-anchor="middle" fill="#34D399" font-family="ui-sans-serif,system-ui,sans-serif" font-size="10" font-weight="700">WINNER</text>
+  <text x="482" y="228" fill="#9CA3AF" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11.5">Clean FFmpeg render, 1080p 30fps</text>
+  <rect x="32" y="242" width="756" height="24" rx="6" fill="#0F172A"/>
+  <text x="44" y="258" fill="#E2E8F0" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12">remotion-dev/skills@remotion-render</text>
+  <text x="372" y="258" text-anchor="end" fill="#94A3B8" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11">9.6K</text>
+  <rect x="386" y="245" width="84" height="18" rx="9" fill="#451A03"/>
+  <text x="428" y="258" text-anchor="middle" fill="#FBBF24" font-family="ui-sans-serif,system-ui,sans-serif" font-size="10" font-weight="700">SKIPPED</text>
+  <text x="482" y="258" fill="#9CA3AF" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11.5">Fallback winner cleared quality bar</text>
+  <text x="32" y="304" fill="#94A3B8" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700" letter-spacing="1.2">QUALITY GATE RUBRIC (PASS = AVG ≥ 4.0, MIN ≥ 3.0)</text>
+  <text x="32" y="334" fill="#E2E8F0" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12.5">Hook</text>
+  <rect x="164" y="324" width="180" height="12" rx="6" fill="#1E293B"/>
+  <rect x="164" y="324" width="144" height="12" rx="6" fill="#34D399"/>
+  <text x="356" y="334" fill="#F8FAFC" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" font-weight="700">4/5</text>
+  <text x="424" y="334" fill="#E2E8F0" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12.5">Typography</text>
+  <rect x="556" y="324" width="180" height="12" rx="6" fill="#1E293B"/>
+  <rect x="556" y="324" width="180" height="12" rx="6" fill="#34D399"/>
+  <text x="748" y="334" fill="#F8FAFC" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" font-weight="700">5/5</text>
+  <text x="32" y="368" fill="#E2E8F0" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12.5">Motion</text>
+  <rect x="164" y="358" width="180" height="12" rx="6" fill="#1E293B"/>
+  <rect x="164" y="358" width="144" height="12" rx="6" fill="#34D399"/>
+  <text x="356" y="368" fill="#F8FAFC" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" font-weight="700">4/5</text>
+  <text x="424" y="368" fill="#E2E8F0" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12.5">Depth</text>
+  <rect x="556" y="358" width="180" height="12" rx="6" fill="#1E293B"/>
+  <rect x="556" y="358" width="144" height="12" rx="6" fill="#34D399"/>
+  <text x="748" y="368" fill="#F8FAFC" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" font-weight="700">4/5</text>
+  <text x="32" y="402" fill="#E2E8F0" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12.5">Pacing</text>
+  <rect x="164" y="392" width="180" height="12" rx="6" fill="#1E293B"/>
+  <rect x="164" y="392" width="144" height="12" rx="6" fill="#34D399"/>
+  <text x="356" y="402" fill="#F8FAFC" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" font-weight="700">4/5</text>
+  <text x="424" y="402" fill="#E2E8F0" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12.5">Sound</text>
+  <rect x="556" y="392" width="180" height="12" rx="6" fill="#1E293B"/>
+  <rect x="556" y="392" width="180" height="12" rx="6" fill="#34D399"/>
+  <text x="748" y="402" fill="#F8FAFC" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" font-weight="700">5/5</text>
+  <text x="32" y="436" fill="#E2E8F0" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12.5">Story</text>
+  <rect x="164" y="426" width="180" height="12" rx="6" fill="#1E293B"/>
+  <rect x="164" y="426" width="180" height="12" rx="6" fill="#34D399"/>
+  <text x="356" y="436" fill="#F8FAFC" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" font-weight="700">5/5</text>
+  <text x="424" y="436" fill="#E2E8F0" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12.5">Polish</text>
+  <rect x="556" y="426" width="180" height="12" rx="6" fill="#1E293B"/>
+  <rect x="556" y="426" width="144" height="12" rx="6" fill="#34D399"/>
+  <text x="748" y="436" fill="#F8FAFC" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" font-weight="700">4/5</text>
+  <text x="32" y="490" fill="#94A3B8" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700" letter-spacing="1.2">ITERATION LOOP</text>
+  <rect x="32" y="494" width="54" height="18" rx="5" fill="#4C0519"/>
+  <text x="59" y="507" text-anchor="middle" fill="#FB7185" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="10.5" font-weight="700">v1</text>
+  <text x="96" y="507" fill="#E2E8F0" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" font-weight="700">2.9/5 · FAIL</text>
+  <text x="228" y="507" fill="#9CA3AF" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12">Tofu font glyphs &amp; flat pacing spotted in contact sheet</text>
+  <rect x="32" y="520" width="54" height="18" rx="5" fill="#064E3B"/>
+  <text x="59" y="533" text-anchor="middle" fill="#34D399" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="10.5" font-weight="700">v2</text>
+  <text x="96" y="533" fill="#E2E8F0" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" font-weight="700">4.38/5 · PASS</text>
+  <text x="228" y="533" fill="#9CA3AF" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12">Fixed script shaping, added easing, mixed -12.4 LUFS audio</text>
+  <line x1="32" y1="586" x2="788" y2="586" stroke="#1E293B" stroke-width="1"/>
+  <text x="32" y="608" fill="#64748B" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11">npx skills add MohamedO6/audition</text>
+  <text x="788" y="608" text-anchor="end" fill="#64748B" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11">Don't collect skills. Acquire capabilities.</text>
+</svg>

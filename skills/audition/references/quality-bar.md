@@ -26,13 +26,24 @@ assumes Arabic, English, or any other language:
   check the actual frames, in the actual script.
 - Numbers, dates, and units follow the user's locale conventions.
 
+## Scoring anchors (0–5)
+
+| Score | Meaning |
+|---|---|
+| **5** | Studio / launch-grade — indistinguishable from curated craft |
+| **4** | Strong, intentional, shareable — clear taste and polish |
+| **3** | Competent floor — works and reads cleanly, nothing broken |
+| **2** | Noticeably rough — cheap scene, awkward layout, audible flaw |
+| **1** | Broken or templated — slideshow, grey mesh, tofu glyphs, raw dump |
+| **0** | Missing or unusable |
+
 ## The gate (mandatory, every deliverable)
 
-```
+```text
 render v1
 loop up to 3 improvement rounds:
     inspect   -> extract frames / open the render / measure the audio
-    score     -> fill the rubric below, honestly, per dimension (0-5)
+    score     -> fill the rubric below, honestly, per dimension (0–5)
     critique  -> name the 3 weakest things, in writing, with timestamps
     if PASS: break
     fix at least the worst weakness (preferably all three), re-render
@@ -60,7 +71,8 @@ Hard rules of the gate:
   scores to pass your own gate.
 - Use `scripts/quality_gate.py <file>` to generate the contact sheet,
   technical probe (duration, resolution, loudness, silence, black
-  frames), and a critique template to fill in.
+  frames, CAD framing), and critique template, and `--score` to compute
+  a deterministic PASS/FAIL verdict.
 
 ## Video / motion graphics rubric
 
@@ -74,7 +86,7 @@ Score each 0–5. Anchors: 5 = product-ad / launch-film level,
    support / caption clearly separated), deliberate tracking, accent or
    gradient treatment on the key word, generous margins (≥ 5% of frame
    width), nothing clipped, no missing glyphs or broken script shaping,
-one consistent language matching the user.
+   one consistent language matching the user.
 3. **Motion.** Everything eases (ease-out entrances, ease-in-out moves,
    overshoot on pops, anticipation before slams). Nothing teleports,
    nothing moves linearly, nothing sits dead: every frame has motion —
@@ -90,10 +102,11 @@ one consistent language matching the user.
    (whip, scale, mask, match-cut) — dry hard cuts only as deliberate
    beat hits. The edit accelerates into the payoff and breathes at the
    end card. If a scene can be deleted without loss, delete it.
-6. **Sound.** Voiceover (English) or music carries the story; SFX are
-   synced to visual events (whoosh, stamp, tick, riser, hit). Mixed,
-   faded, loudness-checked: roughly −10 to −14 LUFS integrated, true
-   peak < −1 dB, no clipping, no unexplained silence > 0.5 s.
+6. **Sound.** Voiceover (in the user's language) or music carries the
+   story; SFX are synced to visual events (whoosh, stamp, tick, riser,
+   hit). Mixed, faded, loudness-checked: roughly −10 to −14 LUFS
+   integrated, true peak < −1 dB, no clipping, no unexplained silence
+   > 0.5 s.
 7. **Story & proof.** One idea per scene; the claim is shown with real
    evidence (real numbers, real output, real screenshots/renders), not
    adjectives. The end card states the name and the one-line promise.
@@ -117,7 +130,8 @@ filler instead of product proof, a scene that is >60% empty darkness.
    true peak < −1 dB, no clipping, no brick-wall, fades in/out.
 4. **Fit** — tempo/key/mood serve the picture or brief; hits land where
    the edit needs them.
-Verify with ffprobe + loudnorm/volumedetect and report the numbers.
+
+Verify with `ffprobe` + `loudnorm`/`volumedetect` and report the numbers.
 
 ## CAD / 3D / image rubric
 
@@ -126,21 +140,36 @@ Verify with ffprobe + loudnorm/volumedetect and report the numbers.
    prop when it helps. Grey wireframe / triangulation lines fail.
 2. **Readability** — the shape reads instantly at thumbnail size;
    nothing cropped; correct side facing camera.
-3. **Annotation** — clean caption + dimension/spec chips in the user's language,
-   real measured values.
-4. **Geometry truth** — bounds, volume, file parses; beauty never
-   substitutes for correctness. Report the measurements.
+3. **Annotation** — clean caption + dimension/spec chips in the user's
+   language, real measured values.
+4. **Geometry truth** — bounds, volume, file parses cleanly (valid STEP
+   framing / byte-exact binary STL); beauty never substitutes for
+   correctness. Report the measurements.
+
+## Web / UI / app rubric
+
+1. **Visual hierarchy & craft** — deliberate typography, cohesive palette,
+   generous spacing, zero generic boilerplate feel.
+2. **Responsiveness & states** — works on desktop and mobile viewports;
+   hover, focus, loading, empty, and error states are handled cleanly.
+3. **Interactivity & correctness** — real flows work end-to-end with
+   zero console errors, broken links, or placeholder copy.
+4. **Language & accessibility** — user's language throughout (with proper
+   `dir="rtl"` when needed), legible contrast, keyboard navigation.
 
 ## Documents / data / code rubric
 
-1. Professional formatting, consistent styles, real hierarchy.
-2. Checked totals/values, no placeholders, no broken references.
-3. Preview the rendered result (page images / screenshots), not source.
-4. In the user's language, correctly shaped and localised.
+1. **Formatting** — consistent styles, clear typographic hierarchy,
+   zero layout overflow or orphan headings.
+2. **Accuracy** — checked totals/formulas/values, no placeholders, no
+   broken references or failing tests.
+3. **Visual preview** — inspect rendered page images / screenshots, not
+   just raw source.
+4. **Locale** — in the user's language, correctly shaped and localised.
 
 ## Critique template (fill every round, keep with the deliverable)
 
-```
+```text
 Round N — <file> — scores: hook _ typography _ motion _ depth _
 pacing _ sound _ story _ polish _  (avg _, min _)  PASS / FAIL
 Three weakest things (with timestamps):

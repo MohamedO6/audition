@@ -5,7 +5,8 @@
     {
       "name": "audition",
       "source": "./",
-      "description": "The meta-skill that acquires capabilities: search, audit, audition, install the winner, deliver through a scored quality gate."
+      "version": "1.0.0",
+      "description": "Learn how to learn: beginner zero-prompt mode, Skill Fusion pipelines, pre-install security & prompt-injection audit, sandboxed miniature auditions with self-healing fallbacks, scored quality gate, and shareable Audition Scorecards."
     }
   ]
 }
