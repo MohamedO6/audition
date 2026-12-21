@@ -1,73 +1,143 @@
 <div align="center">
 
-# audition
+<img src="assets/hero-banner.svg" alt="audition — Don't collect skills. Acquire capabilities." width="100%" />
 
-### The last skill you need to install — **Don't collect skills. Acquire capabilities.**
+<br />
 
-[![Tests](https://github.com/MohamedO6/audition/actions/workflows/test.yml/badge.svg)](https://github.com/MohamedO6/audition/actions/workflows/test.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B%20stdlib-3776AB.svg)](skills/audition/scripts)
-[![Agent Skills](https://img.shields.io/badge/Agent%20Skills-v1.0-10B981.svg)](skills/audition/SKILL.md)
+[![Tests](https://img.shields.io/github/actions/workflow/status/MohamedO6/audition/test.yml?style=for-the-badge&label=CI%20Tests&color=10B981)](https://github.com/MohamedO6/audition/actions/workflows/test.yml)
+[![Stars](https://img.shields.io/github/stars/MohamedO6/audition?style=for-the-badge&color=FBBF24)](https://github.com/MohamedO6/audition/stargazers)
+[![Python](https://img.shields.io/badge/Python-3.10%2B%20stdlib-38BDF8?style=for-the-badge)](skills/audition/scripts)
+[![Zero Deps](https://img.shields.io/badge/Dependencies-Zero-818CF8?style=for-the-badge)](skills/audition/scripts)
+[![License: MIT](https://img.shields.io/badge/License-MIT-64748B?style=for-the-badge)](LICENSE)
 
-**One meta-skill for Claude Code, Cursor, Codex, Antigravity, Windsurf, and any Agent Skills host.**
+<br />
 
-[Install](#install) · [What Makes It Different](#what-makes-audition-different) · [How It Works](#how-it-works) · [Real Proof](#real-proof) · [Scorecards](#shareable-audition-scorecards) · [Security](#security-gate)
+### The last Agent Skill you need to install.
+**Ask for anything, in any language.** `audition` finds the best skills on Earth, security-audits them, tests finalists on a miniature of *your* task in a sandbox, installs only the winner, iterates through a scored quality gate, and remembers forever.
 
-</div>
+**Works with:** `Claude Code` · `Cursor` · `OpenAI Codex` · `Antigravity` · `Windsurf` · `OpenCode`
 
----
-
-Every AI coding agent hits a wall the moment you ask for something outside the skills you manually installed — a 3D-printable CAD part (`.step`/`.stl`), a 1080p motion-graphics video, a mastered music track, a checked financial model, or a multi-step brand launch.
-
-And if you're a beginner, you shouldn't have to know which skills exist, how to audit them for prompt injection, how to test them, or how to write expert prompts.
-
-**`audition` teaches your agent how to learn.** You just ask for what you want — **in any language** — and your agent automatically finds the best existing skills in the world, security-audits them, tries the finalists on a miniature of your actual task in a sandbox, chains multiple skills when needed (**Skill Fusion**), installs only the winners, verifies the output through a scored quality gate, delivers a shareable **Audition Scorecard**, and remembers what worked (and what failed) forever.
-
-<div align="center">
-
-![audition demo](assets/demo.gif)
-
-*30-second demo with sound: [assets/demo.mp4](assets/demo.mp4)*
+[Quick Install](#-quick-install) · [See It In Action](#-see-it-in-action) · [Real Proof](#-real-proof--scorecards) · [How It Works](#-how-it-works) · [Security](#-security-gate)
 
 </div>
 
 ---
 
-## Install
+## ⚡ Quick Install
 
 ```bash
 npx skills add MohamedO6/audition
 ```
 
-Then just ask for the outcome. `audition` stays invisible during everyday chat and simple edits, and activates automatically whenever your request needs a capability your agent doesn't have yet.
+That's it. No config, no `pip install`, no skill hunting. Just ask your agent for the outcome — `audition` stays invisible during normal chat and wakes up automatically whenever your task needs a capability your agent doesn't have yet.
 
 <details>
-<summary><strong>Other installation methods (Claude Code plugin, manual, environment check)</strong></summary>
+<summary>Other install options (Claude Code plugin, manual, environment doctor)</summary>
 
-- **Claude Code plugin / marketplace:** point Claude Code at this repo (`.claude-plugin/marketplace.json` and `.claude-plugin/plugin.json` are included).
-- **Manual:** copy `skills/audition/` into your host's skills folder (`.agents/skills/audition/`, `.claude/skills/audition/`, `.cursor/skills/audition/`, or `~/.claude/skills/audition/`).
-- **Check your setup anytime:**
+- **Claude Code Plugin / Marketplace:** point Claude Code at this repo (`.claude-plugin/plugin.json` & `.claude-plugin/marketplace.json` included).
+- **Manual:** copy `skills/audition/` into `.agents/skills/audition/`, `.claude/skills/audition/`, or `.cursor/skills/audition/`.
+- **Check environment readiness:**
   ```bash
   python skills/audition/scripts/audition.py doctor
   ```
-- **Zero Python dependencies:** all 6 bundled scripts use Python 3.10+ stdlib only. `npx` is used for `skills.sh` search; `ffmpeg` and `Pillow` are optional extras for video/audio contact sheets and loudness probes.
 
 </details>
 
 ---
 
-## What Makes Audition Different
+## 🎬 See It In Action
 
-- **Zero-Prompt Beginner Mode:** Say *"make me a launch video for my app"* or *"اعمل لي براند كامل لمشروعي"* — Audition translates plain wishes into concrete capability specs, acceptance checks, and studio-grade rubrics automatically.
-- **Skill Fusion (Multi-Domain Pipelines):** Need a 3D CAD part + studio product render + promo video? Audition decomposes the request into an ordered capability pipeline, auditions the best skill for each stage, and chains them together.
-- **Self-Healing Fallback + Failure Memory:** When the #1 most-installed skill fails in your environment (missing headless Chrome, missing API key, OS mismatch), Audition automatically cascades to Candidate #2, records the disqualification so it never wastes time twice, and delivers.
-- **Pre-Install Security & Prompt-Injection Audit:** Nothing installs unread — catches destructive shell/PowerShell, pipe-to-shell, secret exfiltration, prompt injection, hidden HTML instructions, Trojan Source invisible Unicode, and unexpected binaries.
-- **Scored Quality Gate + Shareable Scorecards:** Version one never ships just because it ran. Audition inspects the actual rendered artifact, iterates until `avg ≥ 4.0` and `min ≥ 3.0`, and outputs a crisp **Markdown + SVG Audition Scorecard**.
-- **Any Language, Any Script:** Arabic in → Arabic out; Spanish in → Spanish out; Japanese in → Japanese out — with verified RTL/CJK/diacritic rendering.
+<div align="center">
+
+<img src="assets/demo.gif" alt="audition live demo" width="880" />
+
+<sub>30-second demo with sound: <a href="assets/demo.mp4"><strong>assets/demo.mp4</strong></a></sub>
+
+<br /><br />
+
+<img src="assets/before-after.svg" alt="Without Audition vs With Audition" width="100%" />
+
+</div>
 
 ---
 
-## How It Works
+## ✨ Six Superpowers Built In
+
+<table>
+<tr>
+<td width="50%">
+
+### 🧭 Beginner Zero-Prompt Mode
+Say *"make me a launch video"* or *"اعمل لي براند لمشروعي"* — Audition turns vague wishes into concrete specs, acceptance checks, and studio rubrics automatically.
+
+</td>
+<td width="50%">
+
+### 🔗 Skill Fusion Pipelines
+Need a 3D CAD model + studio render + promo video? Audition decomposes multi-domain goals, auditions the best skill for each stage, and chains them together.
+
+</td>
+</tr>
+<tr>
+<td width="50%">
+
+### 🛡️ Pre-Install Security Gate
+Catches destructive shell & PowerShell, pipe-to-shell, credential theft, secret exfiltration, **prompt injection**, **Trojan Source** invisible Unicode, and unexpected binaries.
+
+</td>
+<td width="50%">
+
+### 🔁 Self-Healing Fallbacks
+If the #1 most-installed skill fails in your sandbox (missing Chrome, missing API key, OS mismatch), Audition automatically cascades to #2 and caches the disqualification.
+
+</td>
+</tr>
+<tr>
+<td width="50%">
+
+### 🎯 Scored Quality Gate
+Version one never ships just because it ran. Audition inspects real frames, audio LUFS, and CAD geometry, iterating until **avg ≥ 4.0 and min ≥ 3.0**.
+
+</td>
+<td width="50%">
+
+### 🌍 Any Language, Any Script
+Arabic in → Arabic out. Spanish in → Spanish out. Japanese in → Japanese out. Verifies RTL shaping, CJK fonts, and diacritics in actual rendered frames.
+
+</td>
+</tr>
+</table>
+
+---
+
+## 🏆 Real Proof & Scorecards
+
+In a single recorded session ([read the full walkthrough →](examples/DEMO.md)), an agent starting with **zero** CAD, video, or music skills used `audition` across three unrelated domains — including **two automatic fallbacks** when the most-installed skill failed in the sandbox:
+
+<table>
+<tr>
+<td width="46%" align="center">
+  <img src="examples/phone_stand_render_v2.png" alt="Verified 3D-printable phone stand render" width="100%" />
+  <br />
+  <sub><strong>3D CAD Output:</strong> Valid AP242 <code>.step</code> (49 KB) + byte-exact 460-triangle <code>.stl</code> (70×45×50 mm) + v2 studio render.</sub>
+</td>
+<td width="54%" align="center">
+  <img src="examples/audition_scorecard.svg" alt="Audition Scorecard SVG" width="100%" />
+  <br />
+  <sub><strong>Live Scorecard:</strong> Generated automatically by <code>audition.py scorecard</code> showing fallback, audit verdict, and v1 → v2 PASS.</sub>
+</td>
+</tr>
+</table>
+
+| Domain | Prompt | What Audition Did | Verified Output |
+|---|---|---|---|
+| **3D CAD** | *"Design a 3D-printable phone stand"* | Found `text-to-cad` (16.8K installs), audited 18 files, built parametric model, upgraded render in v2 | AP242 `.step` + byte-exact `.stl` + 1920×1440 render |
+| **Video** | *"Make a motion-graphics video"* | 2M-install leader failed headless Chrome → **auto-fallback** to `video-editing` (24K installs) | 1080p 30 fps H.264+AAC MP4, **−12.4 LUFS** |
+| **Music** | *"Compose a short theme tune"* | Top skill needed unavailable API key → **auto-fallback** to `programmatic-music` (35 installs) | 36.8 s MP3 + WAV + MIDI (319 notes), **−10.1 LUFS** |
+
+---
+
+## ⚙️ How It Works
 
 ```mermaid
 flowchart LR
@@ -77,137 +147,107 @@ flowchart LR
     D --> E["5. Install<br/>Winner Only"]
     E --> F["6. Execute &<br/>Quality Gate"]
     F --> G["7. Scorecard<br/>& Memory"]
-    D -. "env / quality fail<br/>(self-healing fallback)" .-> D
+    D -. "env / quality fail<br/>(auto-fallback)" .-> D
     F -. "avg < 4.0 or min < 3<br/>(up to 3 rounds)" .-> F
 ```
 
 | Capability | Plain Agent | Skill Finder | **Audition** |
 |---|:---:|:---:|:---:|
-| Beginner-friendly — zero prompt engineering | Partial | ❌ | ✅ |
-| Decomposes multi-domain goals (**Skill Fusion**) | ❌ | ❌ | ✅ |
-| Checks local memory, installed skills & failure cache | ❌ | ❌ | ✅ |
-| Pre-install security, prompt-injection & Trojan Source scan | ❌ | ❌ | ✅ |
-| Sandboxed miniature audition with self-healing fallbacks | ❌ | ❌ | ✅ |
+| Zero prompt engineering for beginners | Partial | ❌ | ✅ |
+| Multi-domain **Skill Fusion** pipelines | ❌ | ❌ | ✅ |
+| Local memory + installed skill & failure cache | ❌ | ❌ | ✅ |
+| Security, prompt-injection & Trojan Source scan | ❌ | ❌ | ✅ |
+| Sandboxed miniature trial + self-healing fallback | ❌ | ❌ | ✅ |
 | Scored quality gate (inspect → critique → iterate) | ❌ | ❌ | ✅ |
 | Shareable Markdown + SVG **Audition Scorecard** | ❌ | ❌ | ✅ |
-| Any language, any script (RTL, CJK, diacritics) | Partial | ❌ | ✅ |
 
 ---
 
-## Shareable Audition Scorecards
+## 🛡️ Security Gate & Unified CLI
 
-Every completed run can emit a transparent **Audition Scorecard** (Markdown for chat/PRs + standalone dark-mode SVG) showing the candidates tested, why losers were dropped, the security audit verdict, and the quality-gate iteration loop:
+All 6 helper scripts live inside `skills/audition/scripts/` and run on **Python 3.10+ stdlib only** — zero external dependencies.
 
-<div align="center">
+<details>
+<summary><strong>What the Security Scanner catches (click to expand)</strong></summary>
 
-![Audition Scorecard example](examples/audition_scorecard.svg)
-
-</div>
-
----
-
-## Real Proof
-
-In a single recorded session ([examples/DEMO.md](examples/DEMO.md)), an agent starting with zero CAD, video, or music skills used `audition` across three unrelated domains — including **two real automatic fallbacks** when the top-installed candidate failed in the sandbox:
-
-| Domain | Request | What Happened | Verified Output |
-|---|---|---|---|
-| **3D CAD** | *"Design me a phone stand I can 3D-print"* | Found `text-to-cad` (16.8K installs), audited, built parametric model, re-rendered through v2 quality gate | Valid AP242 `.step` (49 KB), byte-exact 460-triangle `.stl` (70×45×50 mm, 35,225 mm³), studio render |
-| **Motion Video** | *"Make a motion-graphics video about this idea"* | 2M-install leader (`hyperframes`) failed headless Chrome → self-healing fallback to `video-editing` | 1080p 30 fps H.264+AAC MP4, mixed audio at **−12.4 LUFS** / −0.7 dB true peak |
-| **Music** | *"Compose a short theme tune"* | Top candidate needed unavailable API key → fell back to `programmatic-music` (35 installs) | 36.8 s MP3 + WAV + MIDI (319 note events), **−10.1 LUFS**, −1.3 dB true peak |
-
-<div align="center">
-
-<img src="examples/phone_stand_render_v2.png" alt="Phone stand CAD render produced via audition" width="640" />
-
-*Studio product render of the verified 3D-printable phone stand produced after the v2 quality gate ([full walkthrough](examples/DEMO.md)).*
-
-</div>
-
----
-
-## Security Gate
-
-Skills are instructions and scripts that run with your agent's permissions. `audition.py audit` runs before any install or execution and returns `ADOPT` (exit `0`), `REVIEW` (exit `10`), or `REJECT` (exit `20`):
-
+`audition.py audit <path>` returns `ADOPT` (`0`), `REVIEW` (`10`), or `REJECT` (`20`):
 - **Destructive & RCE:** `rm -rf`, `mkfs`, `dd if=`, PowerShell `Remove-Item -Recurse -Force`, `curl|wget ... | sh`, `irm|iwr ... | iex`, reverse shells.
 - **Secrets & exfiltration:** `~/.ssh`, `~/.aws`, `~/.npmrc`, `~/.git-credentials`, `.env` reads/uploads, token/API-key exfiltration.
-- **Prompt injection & Trojan Source:** instruction overrides (`ignore previous instructions`, `do not tell the user`), hidden HTML comment instructions, and invisible/bidi Unicode characters (`U+200B`–`U+200F`, `U+202A`–`U+202E`, `U+2060`–`U+206F`).
-- **Persistence & binaries:** `crontab`, shell profile appends, `LaunchAgents`, registry `Run` keys, and unexpected compiled executables (`.exe`, `.dll`, `.so`, `.dylib`, `.bin`).
+- **Prompt injection & Trojan Source:** instruction overrides (`ignore previous instructions`, `do not tell the user`), hidden HTML comment instructions, invisible/bidi Unicode (`U+200B`–`U+200F`, `U+202A`–`U+202E`, `U+2060`–`U+206F`).
+- **Persistence & binaries:** `crontab`, shell profile appends, `LaunchAgents`, registry `Run` keys, unexpected compiled binaries (`.exe`, `.dll`, `.so`, `.dylib`, `.bin`).
 
----
+</details>
 
-## Unified CLI Quick Reference (zero dependencies, Python stdlib)
+<details>
+<summary><strong>CLI Quick Reference (click to expand)</strong></summary>
 
 ```bash
-# Check environment readiness (Python, npx, ffmpeg, Pillow, installed skills, memory)
+# Diagnose local readiness (Python, npx, ffmpeg, Pillow, installed skills, memory)
 python skills/audition/scripts/audition.py doctor
 
-# Step 1: Check memory, installed skills, and disqualification cache in one call
+# Step 1: Check memory, locally installed skills & failure cache
 python skills/audition/scripts/audition.py check "cad step stl" --json
 
-# Step 2: Search skills.sh and rank by installs
+# Step 2: Search skills.sh and rank by adoption
 python skills/audition/scripts/audition.py search "cad step stl" --json --limit 5
 
-# Step 3: Security-audit a candidate folder before installing
-python skills/audition/scripts/audition.py audit path/to/candidate-skill --json
+# Step 3: Security-audit a candidate before installing
+python skills/audition/scripts/audition.py audit path/to/candidate --json
 
-# Step 4: Disqualify a candidate that failed environment/security checks
+# Step 4: Cache an environment/security disqualification
 python skills/audition/scripts/audition.py memory disqualify owner/repo@skill \
   --kind environment --reason "headless Chrome unavailable"
 
-# Step 6: Inspect an artifact & compute deterministic rubric PASS/FAIL
-python skills/audition/scripts/audition.py gate output.mp4
+# Step 6: Inspect an artifact & compute deterministic PASS/FAIL verdict
 python skills/audition/scripts/audition.py gate output.mp4 \
-  --score "hook=4,typography=5,motion=4,depth=4,pacing=4,sound=4,story=5,polish=4"
+  --score "hook=4,typography=5,motion=4,depth=4,pacing=4,sound=5,story=5,polish=4"
 
-# Step 6b: Generate a shareable Markdown + SVG Audition Scorecard
+# Step 6b: Generate a shareable Markdown + dark-mode SVG Scorecard
 python skills/audition/scripts/audition.py scorecard \
   --task "3D-printable phone stand" --capability "parametric CAD STEP/STL" \
-  --winner "earthtojake/text-to-cad@cad" --scores "presentation=5,readability=5,annotation=4,geometry=5" \
+  --winner "earthtojake/text-to-cad@cad" \
+  --scores "presentation=5,readability=5,annotation=4,geometry=5" \
   --svg audition_scorecard.svg
 
-# Step 7: Remember the winning skill for future tasks
+# Step 7: Remember the winning skill
 python skills/audition/scripts/audition.py memory record "parametric CAD STEP/STL" \
   --skill earthtojake/text-to-cad@cad --why "Passed bounds & STEP checks" --score 4.75
 ```
 
----
+</details>
 
-## Repository Structure
+<details>
+<summary><strong>Repository Structure & Honest Limits (click to expand)</strong></summary>
 
 ```text
 audition/
-├── skills/audition/                 # Self-contained Agent Skill (installed by `npx skills add`)
-│   ├── SKILL.md                     # Beginner Mode, Skill Fusion, 7-step Audition loop
-│   ├── references/
-│   │   └── quality-bar.md           # Per-type rubrics (Video, Audio, CAD/Image, Web/UI, Docs)
-│   └── scripts/                     # Bundled stdlib-only helper scripts (zero pip deps)
-│       ├── audition.py              # Unified CLI (`doctor`, `check`, `search`, `audit`, `gate`, `scorecard`, `memory`)
-│       ├── search_skills.py         # Registry search, ANSI-safe parsing, local skill discovery
-│       ├── audit_skill.py           # Pre-install security, prompt-injection & Trojan Source scanner
-│       ├── quality_gate.py          # Artifact inspector (video/audio/image/CAD) + deterministic scorer
-│       ├── scorecard.py             # Shareable Markdown + dark-mode SVG Audition Scorecard generator
-│       └── memory.py                # Persistent winners, usage stats, staleness & disqualification cache
+├── skills/audition/                 # Self-contained Agent Skill (`npx skills add`)
+│   ├── SKILL.md                     # Beginner Mode, Skill Fusion & 7-step loop
+│   ├── references/quality-bar.md    # Scored rubrics (Video, Audio, CAD/Image, Web/UI, Docs)
+│   └── scripts/                     # 6 stdlib-only Python scripts (zero pip deps)
+│       ├── audition.py              # Unified CLI
+│       ├── search_skills.py         # Registry search + local skill discovery
+│       ├── audit_skill.py           # Security, prompt-injection & Trojan Source scanner
+│       ├── quality_gate.py          # Artifact probe (video/audio/image/CAD) + scorer
+│       ├── scorecard.py             # Markdown + SVG Scorecard generator
+│       └── memory.py                # Winners, usage stats, staleness & failure cache
 ├── .claude-plugin/                  # Claude Code plugin & marketplace manifests
-├── examples/                        # End-to-end walkthrough, verified render & SVG scorecard
-├── assets/                          # Demo GIF & MP4
-├── tests/                           # Cross-platform unit test suite
+├── assets/                          # Hero banner, before/after graphic, demo GIF & MP4
+├── examples/                        # End-to-end walkthrough, CAD render & SVG scorecard
+├── tests/                           # 30 cross-platform unit tests
 └── .github/workflows/test.yml       # CI matrix (Ubuntu, macOS, Windows × Python 3.10/3.13)
 ```
 
----
+**Honest limits:** Adoption ranking inherits registry bias (which is why Step 4 auditions finalists on your actual task); static security scanning catches obvious malice and forces a read of the rest rather than providing formal proof; first-time capability acquisition costs extra time/tokens up front, amortized by Step 7's memory.
 
-## Honest Limits
-
-- **Adoption ≠ perfection:** install counts inherit registry bias; that is why Step 4 auditions finalists on a miniature of your actual task.
-- **Static security scan ≠ formal proof:** `audit_skill.py` catches obvious malice, injection, and hidden Unicode, and forces a human/agent read of everything else — always review `REVIEW` findings in context.
-- **Up-front cost:** acquiring a brand-new capability takes extra time and tokens on the first run; Step 7's memory ensures you only pay that cost once per capability.
+</details>
 
 ---
 
-## Contributing & License
+<div align="center">
 
-Contributions are welcome — new rubric types, sharper security patterns, registry adapters, and end-to-end examples. See [CONTRIBUTING.md](CONTRIBUTING.md) and [CHANGELOG.md](CHANGELOG.md).
+**If `audition` raised your agent's ceiling, drop a ⭐ — it helps other builders find it.**
 
-Licensed under the [MIT License](LICENSE).
+[Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [MIT License](LICENSE)
+
+</div>

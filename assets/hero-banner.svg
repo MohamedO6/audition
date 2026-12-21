@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-label="audition — Don't collect skills. Acquire capabilities.">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#050816"/>
+      <stop offset="50%" stop-color="#0B1120"/>
+      <stop offset="100%" stop-color="#09131F"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx="25%" cy="20%" r="55%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="80%" cy="80%" r="50%">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="wordmark" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="65%" stop-color="#E2E8F0"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="55%" stop-color="#818CF8"/>
+      <stop offset="100%" stop-color="#34D399"/>
+    </linearGradient>
+    <linearGradient id="topLine" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0"/>
+      <stop offset="30%" stop-color="#38BDF8"/>
+      <stop offset="70%" stop-color="#34D399"/>
+      <stop offset="100%" stop-color="#34D399" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1E293B" stroke-width="0.6" stroke-opacity="0.45"/>
+    </pattern>
+  </defs>
+
+  <!-- Card background -->
+  <rect width="1200" height="360" rx="24" fill="url(#bg)" stroke="#1E293B" stroke-width="1.5"/>
+  <rect width="1200" height="360" rx="24" fill="url(#grid)"/>
+  <rect width="1200" height="360" rx="24" fill="url(#glow1)"/>
+  <rect width="1200" height="360" rx="24" fill="url(#glow2)"/>
+  <rect x="120" y="0" width="960" height="3" rx="1.5" fill="url(#topLine)"/>
+
+  <!-- Top eyebrow pill -->
+  <rect x="445" y="34" width="310" height="28" rx="14" fill="#0F172A" stroke="#1E3A5F" stroke-width="1"/>
+  <circle cx="465" cy="48" r="4" fill="#34D399"/>
+  <text x="608" y="52" text-anchor="middle" fill="#93C5FD" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" font-weight="600" letter-spacing="1.2">THE META-SKILL FOR AI AGENTS</text>
+
+  <!-- Emblem + Wordmark -->
+  <g transform="translate(382, 86)">
+    <!-- Audition ring emblem -->
+    <circle cx="38" cy="38" r="30" fill="none" stroke="url(#ring)" stroke-width="5.5"/>
+    <circle cx="38" cy="38" r="16" fill="none" stroke="#38BDF8" stroke-width="2" stroke-opacity="0.55" stroke-dasharray="6 4"/>
+    <polygon points="34,28 50,38 34,48" fill="#34D399"/>
+    <!-- Title -->
+    <text x="86" y="56" fill="url(#wordmark)" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="68" font-weight="800" letter-spacing="-2">audition</text>
+  </g>
+
+  <!-- Tagline -->
+  <text x="600" y="192" text-anchor="middle" fill="#CBD5E1" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif" font-size="22" font-weight="500">
+    Don&#39;t collect skills. <tspan fill="#34D399" font-weight="700">Acquire capabilities.</tspan>
+  </text>
+
+  <!-- 6-step visual pipeline pills -->
+  <g transform="translate(86, 226)" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12.5" font-weight="600">
+    <rect x="0" y="0" width="142" height="34" rx="10" fill="#0F172A" stroke="#1E293B"/>
+    <text x="71" y="21" text-anchor="middle" fill="#E2E8F0">1. Detect Gap</text>
+
+    <text x="157" y="21" text-anchor="middle" fill="#475569" font-size="14">&#8594;</text>
+
+    <rect x="172" y="0" width="142" height="34" rx="10" fill="#0F172A" stroke="#1E293B"/>
+    <text x="243" y="21" text-anchor="middle" fill="#E2E8F0">2. Search Best</text>
+
+    <text x="329" y="21" text-anchor="middle" fill="#475569" font-size="14">&#8594;</text>
+
+    <rect x="344" y="0" width="154" height="34" rx="10" fill="#0F172A" stroke="#1E3A5F"/>
+    <text x="421" y="21" text-anchor="middle" fill="#7DD3FC">3. Security Audit</text>
+
+    <text x="513" y="21" text-anchor="middle" fill="#475569" font-size="14">&#8594;</text>
+
+    <rect x="528" y="0" width="166" height="34" rx="10" fill="#0F172A" stroke="#1E3A5F"/>
+    <text x="611" y="21" text-anchor="middle" fill="#7DD3FC">4. Sandbox Trial</text>
+
+    <text x="709" y="21" text-anchor="middle" fill="#475569" font-size="14">&#8594;</text>
+
+    <rect x="724" y="0" width="152" height="34" rx="10" fill="#064E3B" stroke="#10B981"/>
+    <text x="800" y="21" text-anchor="middle" fill="#6EE7B7">5. Quality Gate</text>
+
+    <text x="891" y="21" text-anchor="middle" fill="#475569" font-size="14">&#8594;</text>
+
+    <rect x="906" y="0" width="122" height="34" rx="10" fill="#0F172A" stroke="#1E293B"/>
+    <text x="967" y="21" text-anchor="middle" fill="#E2E8F0">6. Remember</text>
+  </g>
+
+  <!-- Install pill -->
+  <rect x="410" y="286" width="380" height="40" rx="12" fill="#020617" stroke="#334155" stroke-width="1.2"/>
+  <text x="434" y="311" fill="#34D399" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="14" font-weight="700">$</text>
+  <text x="454" y="311" fill="#F8FAFC" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="14" font-weight="600">npx skills add MohamedO6/audition</text>
+</svg>
