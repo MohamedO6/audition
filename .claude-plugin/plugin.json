@@ -1,0 +1,8 @@
+{
+  "name": "audition",
+  "description": "Learn how to learn: detect the capability your agent is missing, search skill registries, security-audit and audition the best candidates on a miniature of your real task, install only the winner, and deliver through a scored quality gate. Any language, any task.",
+  "version": "0.1.0",
+  "author": { "name": "Mohamed Tamer" },
+  "license": "MIT",
+  "keywords": ["skills", "meta-skill", "capability", "quality-gate", "agent-skills"]
+}

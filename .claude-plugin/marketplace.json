@@ -1,0 +1,11 @@
+{
+  "name": "audition",
+  "owner": { "name": "Mohamed Tamer" },
+  "plugins": [
+    {
+      "name": "audition",
+      "source": "./",
+      "description": "The meta-skill that acquires capabilities: search, audit, audition, install the winner, deliver through a scored quality gate."
+    }
+  ]
+}
