@@ -2,7 +2,20 @@
 
 All notable changes to **audition** are documented here.
 
-## [Unreleased]
+## [1.1.0] - 2026-12-23
+
+### Added
+- **GitHub as a second search source:** `search --source skills.sh|github|all`.
+  GitHub is also searched when skills.sh returns few results. Set `GITHUB_TOKEN`
+  for higher rate limits.
+- **Multi-skill planning** (`references/multi-skill-planning.md`): split a large
+  request into components, map each one to a skill, and check every part.
+- **Orchestration protocol** (`references/orchestration.md`): track the state of
+  each component, inspect handoffs, and follow fixed steps when one fails.
+
+### Changed
+- New README and banner built around the recorded session. The limits are stated
+  plainly: the trial folder is not a security sandbox, and memory is per project.
 
 ### Fixed
 - **Security scanner bypasses:** `rm` flags in any order or long form,

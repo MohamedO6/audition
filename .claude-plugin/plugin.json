@@ -1,7 +1,7 @@
 {
   "name": "audition",
-  "description": "Learn how to learn: the meta-skill that turns any AI agent into a self-evolving capability engine. Translates beginner wishes into specs, chains skills via Skill Fusion, security-audits candidates (shell, secrets, prompt injection, Trojan Source), auditions finalists on a miniature of your task with self-healing fallbacks, delivers through a scored quality gate with a shareable SVG Scorecard, and remembers winners forever.",
-  "version": "1.0.0",
+  "description": "Learn how to learn: the meta-skill that turns any AI agent into a self-evolving capability engine. Translates beginner wishes into specs, chains skills via Skill Fusion, security-audits candidates (shell, secrets, prompt injection, Trojan Source), auditions finalists on a miniature of your task with self-healing fallbacks, delivers through a scored quality gate with a shareable SVG Scorecard, and remembers winners per project.",
+  "version": "1.1.0",
   "author": { "name": "Mohamed Tamer" },
   "license": "MIT",
   "repository": "https://github.com/MohamedO6/audition",

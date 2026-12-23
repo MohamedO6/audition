@@ -5,8 +5,8 @@
     {
       "name": "audition",
       "source": "./",
-      "version": "1.0.0",
-      "description": "Learn how to learn: beginner zero-prompt mode, Skill Fusion pipelines, pre-install security & prompt-injection audit, sandboxed miniature auditions with self-healing fallbacks, scored quality gate, and shareable Audition Scorecards."
+      "version": "1.1.0",
+      "description": "Learn how to learn: beginner zero-prompt mode, Skill Fusion pipelines, pre-install security & prompt-injection audit, miniature auditions with self-healing fallbacks, scored quality gate, and shareable Audition Scorecards."
     }
   ]
 }
