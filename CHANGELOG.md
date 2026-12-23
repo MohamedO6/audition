@@ -2,6 +2,12 @@
 
 All notable changes to **audition** are documented here.
 
+## [1.1.1] - 2026-12-23
+
+### Fixed
+- `npx skills add MohamedO6/audition` failed with "No valid skills found" because
+  the description in `SKILL.md` was not valid YAML. Affected 1.0.0 and 1.1.0.
+
 ## [1.1.0] - 2026-12-23
 
 ### Added
