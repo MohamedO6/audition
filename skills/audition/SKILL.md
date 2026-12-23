@@ -83,6 +83,8 @@ python3 scripts/audition.py check "<capability keywords>" --json
 - If a non-stale remembered winner exists and is installed, jump straight to
   **Step 6** (re-audition only if it fails, is flagged stale `>90d`, or the
   task changes materially).
+- Matches carry a `match` ratio. Weak ones are hints, not answers: search
+  whenever `skip_search` is false.
 - Skip any skill listed in the `disqualified` cache unless the user's
   environment has changed.
 
@@ -122,7 +124,12 @@ Checks performed:
 - Prompt injection, hidden HTML instructions, and invisible Unicode (Trojan Source)
 - Persistence mechanisms and unexpected compiled binaries
 - Review-level flags: elevated privileges, network calls, package installs,
-  shell execution in code, obfuscated payloads, and environment access
+  shell execution in code, obfuscated payloads, environment access, and
+  anything the scanner could not read (vendored folders, unknown binaries)
+
+The scanner is a pattern matcher, not proof of safety: `ADOPT` means nothing
+known matched, so still read the files. Injection phrases are only recognised
+in English and Arabic.
 
 Verdicts: `ADOPT` (exit 0), `REVIEW` (exit 10 — read every flagged line in
 context), `REJECT` (exit 20 — do not install unless manual inspection proves a
@@ -173,7 +180,8 @@ python3 scripts/audition.py gate <output-file>
 python3 scripts/audition.py gate <output-file> --score "dim1=4,dim2=5,..."
 ```
 
-- **PASS = average ≥ 4.0 AND no dimension < 3.** One weak dimension fails the
+- **PASS = average ≥ 4.0 AND no dimension < 3 AND no technical blocker** (an
+  empty, corrupt, or truncated file fails whatever its scores). One weak dimension fails the
   deliverable. Never ship v1 unscored and never inflate scores.
 - Generate the **Audition Scorecard** so the user sees transparent proof of
   candidates checked, audit verdict, and iteration scores:

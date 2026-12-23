@@ -2,6 +2,22 @@
 
 All notable changes to **audition** are documented here.
 
+## [Unreleased]
+
+### Fixed
+- **Security scanner bypasses:** `rm` flags in any order or long form,
+  commands split across lines, home-directory `rmtree`, quoted `.ssh`/`.aws`
+  paths, UTF-16 files, reworded and Arabic prompt injection, and Unicode tag
+  characters are now caught. Files with no or unknown extensions are scanned,
+  and skipped folders such as `node_modules` are reported as `REVIEW`.
+- **Security scanner false positives:** emoji sequences, Persian/Indic joiners,
+  and direction marks in right-to-left text no longer cause `REJECT`.
+- **Memory matching:** common words no longer match unrelated capabilities,
+  non-Latin capability names can be found, and `skip_search` requires a strong
+  match that is neither stale nor disqualified.
+- **Quality gate:** empty, corrupt, or truncated files fail regardless of the
+  scores given. Undecodable images no longer crash the inspector.
+
 ## [1.0.0] - 2026-12-22
 
 ### Added
