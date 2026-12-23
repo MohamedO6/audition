@@ -6,8 +6,8 @@
 
 [![Tests](https://img.shields.io/github/actions/workflow/status/MohamedO6/audition/test.yml?style=for-the-badge&label=CI%20Tests&color=10B981)](https://github.com/MohamedO6/audition/actions/workflows/test.yml)
 [![Stars](https://img.shields.io/github/stars/MohamedO6/audition?style=for-the-badge&color=FBBF24)](https://github.com/MohamedO6/audition/stargazers)
-[![Python](https://img.shields.io/badge/Python-3.10%2B%20stdlib-38BDF8?style=for-the-badge)](skills/audition/scripts)
-[![Zero Deps](https://img.shields.io/badge/Dependencies-Zero-818CF8?style=for-the-badge)](skills/audition/scripts)
+[![Python](https://img.shields.io/badge/Python-3.10%2B%20stdlib-F5B544?style=for-the-badge)](skills/audition/scripts)
+[![Zero Deps](https://img.shields.io/badge/Dependencies-Zero-D97706?style=for-the-badge)](skills/audition/scripts)
 [![License: MIT](https://img.shields.io/badge/License-MIT-64748B?style=for-the-badge)](LICENSE)
 
 <br />
