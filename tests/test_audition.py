@@ -498,6 +498,19 @@ class TestCheckSkipSearch(unittest.TestCase):
 
 
 class TestSkillPackaging(unittest.TestCase):
+    def test_frontmatter_is_valid_yaml(self):
+        """A bare ": " in the description makes installers reject the skill."""
+        with open(os.path.join(SKILL_DIR, "SKILL.md"), encoding="utf-8") as f:
+            lines = f.read().split("---")[1].strip().splitlines()
+        fields = dict(line.split(": ", 1) for line in lines)
+        self.assertEqual(fields["name"], "audition")
+        for key, value in fields.items():
+            if value.startswith('"'):
+                self.assertIsInstance(json.loads(value), str, key)
+            else:
+                self.assertNotIn(": ", value, key)
+                self.assertNotIn(" #", value, key)
+
     def test_skill_scripts_bundled_inside_skill_dir(self):
         expected = [
             "audition.py",
