@@ -70,21 +70,30 @@ def run_doctor(as_json=False, store_path=memory.DEFAULT_STORE):
 def run_check(query, as_json=False, store_path=memory.DEFAULT_STORE):
     remembered = memory.lookup_capability(query, store_path=store_path)
     installed = search_skills.list_installed_skills()
-    q_tokens = set(query.lower().split())
-    matching_installed = [
-        s
-        for s in installed
-        if q_tokens & set((s["name"] + " " + s["description"]).lower().split())
-    ]
+    matching_installed = []
+    for s in installed:
+        ratio = memory.match_ratio(query, f"{s['name']} {s['description']}")
+        if ratio >= memory.MATCH_FLOOR:
+            matching_installed.append({**s, "match": round(ratio, 2)})
+    matching_installed.sort(key=lambda s: -s["match"])
     mem = memory.load_memory(store_path)
     disqualified = mem.get("disqualified", [])
+    rejected_ids = {d.get("skill", "").strip().lower() for d in disqualified}
+    # Partial matches are listed as hints; only a strong, current one is
+    # reason enough not to search.
+    skip_search = any(
+        r["match"] >= memory.STRONG_MATCH
+        and not r["stale"]
+        and r["skill"].strip().lower() not in rejected_ids
+        for r in remembered
+    ) or any(s["match"] >= memory.STRONG_MATCH for s in matching_installed)
 
     result = {
         "query": query,
         "remembered": remembered,
         "matching_installed": matching_installed,
         "disqualified": disqualified,
-        "skip_search": bool(remembered or matching_installed),
+        "skip_search": skip_search,
     }
     if as_json:
         print(json.dumps(result, indent=2))
@@ -98,8 +107,8 @@ def run_check(query, as_json=False, store_path=memory.DEFAULT_STORE):
             print("Matching locally installed skills:")
             for s in matching_installed:
                 print(f"  - {s['name']} ({s['path']})")
-        if not remembered and not matching_installed:
-            print("No local match — proceed to Step 2 (search registries).")
+        if not skip_search:
+            print("No strong local match — proceed to Step 2 (search registries).")
         if disqualified:
             print(f"Disqualified cache ({len(disqualified)} skill(s) will be skipped).")
     return 0

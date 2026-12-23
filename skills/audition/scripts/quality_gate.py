@@ -11,7 +11,9 @@ Generates the objective evidence the self-critique loop scores against:
   - document: file size & basic non-empty verification
 
 Also evaluates rubric scores deterministically (--score):
-  PASS = average >= 4.0 AND no dimension below 3.
+  PASS = average >= 4.0 AND no dimension below 3 AND no blocker.
+A blocker is an objective defect (empty, corrupt, or truncated file) that no
+self-assigned score can override. Flags alone inform the scoring.
 
 Usage:
     python3 quality_gate.py <file> [--out DIR] [--frames N] [--json]
@@ -26,6 +28,7 @@ import shutil
 import struct
 import subprocess
 import sys
+import zipfile
 
 IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".bmp", ".tiff", ".tif"}
 AUDIO_EXTS = {".mp3", ".wav", ".flac", ".ogg", ".m4a", ".aac", ".opus"}
@@ -113,8 +116,8 @@ def parse_fps(rate_str):
         return 0.0
 
 
-def evaluate_scores(scores):
-    """Return deterministic PASS/FAIL verdict: avg >= 4.0 and min >= 3.0."""
+def evaluate_scores(scores, blockers=()):
+    """Deterministic verdict: avg >= 4.0, min >= 3.0, and no technical blocker."""
     if not scores:
         raise ValueError("No scores provided.")
     vals = []
@@ -125,7 +128,7 @@ def evaluate_scores(scores):
         vals.append(fv)
     avg = round(sum(vals) / len(vals), 2)
     mn = min(vals)
-    passed = avg >= 4.0 and mn >= 3.0
+    passed = avg >= 4.0 and mn >= 3.0 and not blockers
     failing = [k for k, v in scores.items() if float(v) < 3.0]
     return {
         "scores": {k: float(v) for k, v in scores.items()},
@@ -133,6 +136,7 @@ def evaluate_scores(scores):
         "min": mn,
         "verdict": "PASS" if passed else "FAIL",
         "below_floor": failing,
+        "blockers": list(blockers),
     }
 
 
@@ -312,18 +316,32 @@ def inspect_cad(path):
     elif ext == ".stl":
         if head.lstrip().startswith(b"solid") and b"facet normal" in head:
             meta["stl_type"] = "ascii"
+            with open(path, "rb") as f:
+                f.seek(max(0, size - 256))
+                if b"endsolid" not in f.read():
+                    flags.append("missing endsolid ASCII STL footer (truncated?)")
         elif size >= 84:
             tri_count = struct.unpack("<I", head[80:84])[0]
             expected_size = 84 + tri_count * 50
             meta["stl_type"] = "binary"
             meta["triangles"] = tri_count
             meta["byte_exact"] = size == expected_size
+            if tri_count == 0:
+                flags.append("binary STL contains no triangles")
             if size != expected_size:
                 flags.append(
                     f"binary STL size mismatch: got {size} bytes, expected {expected_size} for {tri_count} triangles"
                 )
         else:
             flags.append("STL file too small to be valid (< 84 bytes)")
+    elif ext == ".3mf":
+        if not zipfile.is_zipfile(path):
+            flags.append("not a valid 3MF (ZIP) container")
+    elif ext == ".obj":
+        with open(path, "rb") as f:
+            kinds = {line.split(None, 1)[0] for line in f if line.strip()}
+        if not {b"v", b"f"} <= kinds:
+            flags.append("OBJ has no vertices or no faces")
     return meta, flags
 
 
@@ -351,17 +369,22 @@ def inspect_file(path, out=None, frames=16):
         "kind": kind,
         "size_bytes": size_bytes,
         "flags": [],
+        "blockers": [],
         "warnings": [],
     }
 
+    def block(*problems):
+        report["flags"].extend(problems)
+        report["blockers"].extend(problems)
+
     if size_bytes == 0:
-        report["flags"].append("empty file (0 bytes)")
+        block("empty file (0 bytes)")
         return report
 
     if kind == "cad":
         cad_meta, cad_flags = inspect_cad(path)
         report["cad"] = cad_meta
-        report["flags"].extend(cad_flags)
+        block(*cad_flags)
         return report
 
     if kind == "image":
@@ -369,6 +392,7 @@ def inspect_file(path, out=None, frames=16):
             from PIL import Image
 
             with Image.open(path) as im:
+                im.load()  # decode fully so truncated files are caught
                 report["image"] = {
                     "width": im.width,
                     "height": im.height,
@@ -379,9 +403,13 @@ def inspect_file(path, out=None, frames=16):
                     report["flags"].append(
                         f"low image resolution ({im.width}x{im.height})"
                     )
+        except (OSError, SyntaxError, ValueError) as exc:
+            block(f"image cannot be decoded: {exc}")
         except ImportError:
             info = probe(path)
-            if info:
+            if info == {}:
+                block("image cannot be decoded")
+            elif info:
                 vid = next(
                     (s for s in info.get("streams", []) if s.get("codec_type") == "video"),
                     None,
@@ -399,6 +427,13 @@ def inspect_file(path, out=None, frames=16):
         return report
 
     if kind == "document":
+        ext = os.path.splitext(path)[1].lower()
+        if ext == ".pdf":
+            with open(path, "rb") as f:
+                if b"%PDF-" not in f.read(1024):
+                    block("missing %PDF header")
+        elif ext in {".docx", ".xlsx", ".pptx"} and not zipfile.is_zipfile(path):
+            block(f"not a valid {ext[1:].upper()} (ZIP) container")
         return report
 
     # Video or audio
@@ -415,6 +450,9 @@ def inspect_file(path, out=None, frames=16):
     report["duration_s"] = round(dur, 2)
     vid = next((s for s in streams if s.get("codec_type") == "video"), None)
     aud = next((s for s in streams if s.get("codec_type") == "audio"), None)
+    if (vid if kind == "video" else aud) is None:
+        block(f"no readable {kind} stream (corrupt or wrong format)")
+        return report
 
     if vid and kind == "video":
         fps = parse_fps(vid.get("r_frame_rate", "0/1"))
@@ -495,7 +533,11 @@ def main(argv=None):
 
     if args.score:
         try:
-            output["evaluation"] = evaluate_scores(parse_score_arg(args.score))
+            output["evaluation"] = evaluate_scores(
+                parse_score_arg(args.score),
+                blockers=output.get("inspection", {}).get("blockers", ()),
+            )
+            output["evaluation"]["artifact_checked"] = bool(args.file)
         except ValueError as exc:
             if args.json:
                 print(json.dumps({"error": str(exc)}, indent=2))
@@ -552,11 +594,15 @@ def main(argv=None):
 
         ev = output.get("evaluation")
         if ev:
+            if not ev["artifact_checked"]:
+                print("WARNING: no file given; this verdict covers the scores only")
             print(
                 f"RUBRIC VERDICT: {ev['verdict']}  (avg={ev['avg']}, min={ev['min']})"
             )
             if ev["below_floor"]:
                 print(f"Dimensions below floor (<3): {', '.join(ev['below_floor'])}")
+            if ev["blockers"]:
+                print(f"Technical blockers: {'; '.join(ev['blockers'])}")
 
     if "evaluation" in output:
         return 0 if output["evaluation"]["verdict"] == "PASS" else 1

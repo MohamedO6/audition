@@ -22,12 +22,29 @@ import re
 import sys
 
 DEFAULT_STORE = os.path.join(".audition", "memory.json")
-TOKEN_RE = re.compile(r"[a-z0-9]+")
+TOKEN_RE = re.compile(r"[^\W_]+")  # any script, not just Latin
+# Words that say nothing about which capability is meant.
+STOPWORDS = frozenset(
+    """a an and are as at be best by can create do for from generate get give help
+    how i in into is it job make me my need of on or our please skill skills
+    some task that the this to tool use using want we with you your
+    اريد اعمل اعملي انا الى على عايز عاوز عن في لي من هذا هذه و""".split()
+)
+MATCH_FLOOR = 0.5  # share of the query's words an entry must cover to be listed
+STRONG_MATCH = 0.75  # share needed before a match may replace a fresh search
 STALE_DAYS = 90
 
 
 def _tokenize(text):
-    return set(TOKEN_RE.findall(text.lower()))
+    """Meaningful words of `text`, with a plain plural `s` folded away."""
+    words = (w for w in TOKEN_RE.findall(text.lower()) if w not in STOPWORDS)
+    return {w[:-1] if len(w) > 3 and w.endswith("s") else w for w in words}
+
+
+def match_ratio(query, text):
+    """Share of the query's meaningful words that appear in `text` (0.0-1.0)."""
+    q_tokens = _tokenize(query)
+    return len(q_tokens & _tokenize(text)) / len(q_tokens) if q_tokens else 0.0
 
 
 def _is_stale(iso_date, today=None, max_days=STALE_DAYS):
@@ -132,27 +149,19 @@ def is_disqualified(skill, store_path=DEFAULT_STORE):
 
 def lookup_capability(query, store_path=DEFAULT_STORE, limit=5):
     data = load_memory(store_path)
-    q_tokens = _tokenize(query)
-    if not q_tokens:
-        return []
     scored = []
     for entry in data["entries"]:
-        haystack = " ".join(
-            [
-                entry.get("capability", ""),
-                entry.get("skill", ""),
-                entry.get("why", ""),
-            ]
+        # `why` is free-form rationale, so it is no evidence of a match.
+        ratio = match_ratio(
+            query, f"{entry.get('capability', '')} {entry.get('skill', '')}"
         )
-        e_tokens = _tokenize(haystack)
-        overlap = len(q_tokens & e_tokens)
-        if overlap > 0:
-            ratio = overlap / len(q_tokens)
+        if ratio >= MATCH_FLOOR:
             enriched = dict(entry)
+            enriched["match"] = round(ratio, 2)
             enriched["stale"] = _is_stale(entry.get("updated_at"))
-            scored.append((ratio, overlap, enriched))
-    scored.sort(key=lambda x: (-x[0], -x[1], x[2].get("updated_at", "")))
-    return [item[2] for item in scored[:limit]]
+            scored.append((ratio, enriched))
+    scored.sort(key=lambda x: (-x[0], x[1].get("updated_at", "")))
+    return [item[1] for item in scored[:limit]]
 
 
 def remove_capability(capability, store_path=DEFAULT_STORE):

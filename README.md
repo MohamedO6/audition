@@ -236,7 +236,7 @@ audition/
 ├── .claude-plugin/                  # Claude Code plugin & marketplace manifests
 ├── assets/                          # Hero banner, before/after graphic, demo GIF & MP4
 ├── examples/                        # End-to-end walkthrough, CAD render & SVG scorecard
-├── tests/                           # 30 cross-platform unit tests
+├── tests/                           # Cross-platform unit tests
 └── .github/workflows/test.yml       # CI matrix (Ubuntu, macOS, Windows × Python 3.10/3.13)
 ```
 

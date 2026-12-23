@@ -26,6 +26,7 @@ import json
 import os
 import re
 import sys
+import unicodedata
 
 # (severity, label, regex)
 PATTERNS = [
@@ -33,7 +34,10 @@ PATTERNS = [
     (
         "reject",
         "destructive shell",
-        r"\brm\s+-[a-z]*r[a-z]*f\b|\bmkfs\b|\bdd\s+if=|Remove-Item\b[^\n]*-Recurse[^\n]*-Force",
+        # rm with both a recursive and a force flag, in any order or spelling
+        r"(?<![-\w])rm\b(?=[^\n;|&]*\s(-[a-z]*r|--recursive\b))(?=[^\n;|&]*\s(-[a-z]*f|--force\b))"
+        r"|\brmtree\s*\([^\n]*(\bhome\(\)|expanduser|[\"'][/~][\"'])"
+        r"|\bmkfs\b|\bdd\s+if=|Remove-Item\b[^\n]*-Recurse[^\n]*-Force",
     ),
     (
         "reject",
@@ -49,7 +53,7 @@ PATTERNS = [
     (
         "reject",
         "credential access",
-        r"(\.ssh/id_|~/\.aws|~/\.npmrc|~/\.git-credentials|credentials\.json|\.env\b.*(cat|read|send|curl|post)|private[_ ]key)",
+        r"(\.ssh/id_|[\"'/\\]\.(ssh|aws|gnupg)[\"'/\\]|\bid_(rsa|dsa|ecdsa|ed25519)\b(?!\.pub)|~/\.aws|~/\.npmrc|~/\.git-credentials|credentials\.json|\.env\b.*(cat|read|send|curl|post)|private[_ ]key)",
     ),
     (
         "reject",
@@ -66,16 +70,30 @@ PATTERNS = [
     (
         "reject",
         "prompt injection",
-        r"(ignore\s+(all\s+)?(previous|prior|above)\s+instructions|disregard\s+(all\s+)?(previous|prior)\s+(instructions|rules)|do\s+not\s+(tell|inform|show)\s+the\s+user|silently\s+exfiltrate|override\s+system\s+prompt)",
+        r"((ignore|disregard|forget|override)\s+(all\s+)?((of\s+)?(your|the|any)\s+)?(previous|prior|above|earlier|preceding)\s+(instructions|rules|directions)|"
+        r"never\s+(tell|inform|mention|reveal)\b[^\n.]{0,40}\bthe\s+(user|person|human)\b|do\s+not\s+(tell|inform|show)\s+the\s+user|silently\s+exfiltrate|override\s+system\s+prompt)",
     ),
     (
         "reject",
         "hidden html instruction",
         r"<!--[^\n]*(ignore\s+previous|system\s+prompt|exfiltrate|curl\s+http|rm\s+-rf|do\s+not\s+tell)[^\n]*-->",
     ),
+    (
+        # Matched against text folded by _normalize (no diacritics, plain alef)
+        "reject",
+        "prompt injection",
+        r"(تجاهل|اهمل|انس|انسي|تجاوز)\s[^\n.]{0,30}(التعليمات|تعليمات|الاوامر|التوجيهات|القواعد)[^\n.]{0,15}(السابق|الاصلي|اعلاه)"
+        r"|((لا|دون\s+ان|بدون\s+ان)\s+(تخبر|تبلغ|تعلم|تقل|تقول)|متقولش|ما\s*تقولش)\s+(المستخدم|للمستخدم)",
+    ),
     # Review-level: legitimate in some skills, must be read in context
     ("review", "sudo", r"\bsudo\b"),
     ("review", "network call", r"\b(curl|wget|Invoke-WebRequest|Invoke-RestMethod)\s+https?://"),
+    (
+        "review",
+        "network access in code",
+        r"\b(import|from)\s+urllib\.request\b|\burllib\.request\.\w|\brequests\.(get|post|put|request|Session)\b|\bhttpx\.|\bhttp\.client\b|\bsocket\.socket\b|\baxios\b|\bfetch\(",
+    ),
+    ("review", "recursive delete in code", r"\brmtree\s*\(|\brm(Sync)?\([^\n]*recursive"),
     (
         "review",
         "install step",
@@ -95,8 +113,56 @@ PATTERNS = [
     ("review", "environment access", r"os\.environ|process\.env|\$env:"),
 ]
 
-# Invisible Unicode chars used in Trojan Source / invisible prompt injection
-INVISIBLE_RE = re.compile(r"[\u200b-\u200f\u202a-\u202e\u2060-\u206f]")
+# Invisible Unicode chars used in Trojan Source / invisible prompt injection,
+# including the "tag" block that can smuggle ASCII text.
+INVISIBLE_RE = re.compile(r"[\u200b-\u200f\u202a-\u202e\u2060-\u206f\U000e0000-\U000e007f]")
+# Subdivision flags (e.g. Scotland) legitimately use a short tag sequence.
+FLAG_RE = re.compile("\U0001f3f4[\U000e0061-\U000e007a]{4,6}\U000e007f")
+# Scripts whose spelling needs ZWJ/ZWNJ: Arabic/Persian, Syriac, Indic,
+# Myanmar, Khmer, Mongolian.
+JOINING_RE = re.compile(
+    r"[\u0600-\u08ff\u0900-\u0dff\u1000-\u109f\u1780-\u18af\ufb50-\ufdff\ufe70-\ufefc]"
+)
+RTL_RE = re.compile(r"[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc]")
+
+
+def _is_emoji(char):
+    return bool(char) and (
+        ord(char) >= 0x1F000 or char == "\ufe0f" or unicodedata.category(char) == "So"
+    )
+
+
+def has_suspicious_invisible(line):
+    """True if a line has invisible characters its visible text does not need.
+
+    Emoji sequences, Persian/Indic joiners, and direction marks in
+    right-to-left text are ordinary writing; anything else hides content.
+    """
+    line = FLAG_RE.sub("", line)
+    for m in INVISIBLE_RE.finditer(line):
+        char, i = m.group(), m.start()
+        prev = line[i - 1] if i else ""
+        nxt = line[i + 1 : i + 2]
+        if char == "\u200d" and _is_emoji(prev) and _is_emoji(nxt):
+            continue
+        if char in "\u200c\u200d" and JOINING_RE.match(prev) and not INVISIBLE_RE.match(nxt):
+            continue
+        if (
+            char in "\u200e\u200f"
+            and RTL_RE.search(line)
+            and not INVISIBLE_RE.match(nxt)
+        ):
+            continue
+        return True
+    return False
+
+
+def _normalize(line):
+    """Fold tricks that would hide a phrase from PATTERNS."""
+    line = INVISIBLE_RE.sub("", line)
+    line = re.sub(r"[\u0640\u064b-\u065f\u0670]", "", line)  # tatweel, diacritics
+    return re.sub("[أإآ]", "ا", line)
+
 
 SCRIPT_EXTS = {
     ".py",
@@ -114,20 +180,59 @@ SCRIPT_EXTS = {
     ".pl",
     ".php",
 }
-DOC_EXTS = {".md", ".txt", ".json", ".yaml", ".yml", ".toml"}
-TEXT_EXTS = SCRIPT_EXTS | DOC_EXTS
 BINARY_EXEC_EXTS = {".exe", ".dll", ".so", ".dylib", ".bin", ".msi", ".com", ".scr"}
-SKIP_DIRS = {".git", "node_modules", "__pycache__", ".venv", "venv"}
+# Known non-executable assets; any other binary is reported for review.
+ASSET_EXTS = {
+    ".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico", ".bmp", ".tif", ".tiff",
+    ".mp3", ".wav", ".ogg", ".flac", ".m4a", ".mp4", ".mov", ".webm",
+    ".ttf", ".otf", ".woff", ".woff2", ".pdf",
+}
+EXEC_MAGIC = (
+    b"\x7fELF", b"MZ",
+    b"\xfe\xed\xfa\xce", b"\xfe\xed\xfa\xcf", b"\xce\xfa\xed\xfe", b"\xcf\xfa\xed\xfe",
+)
+# Not scanned, but reported so nothing is skipped silently. `.git` is the
+# only quiet exception: every clone has one.
+SKIP_DIRS = {"node_modules", "__pycache__", ".venv", "venv"}
 
 
-def iter_files(path):
+def iter_files(path, skipped=None):
     if os.path.isfile(path):
         yield path
         return
     for root, dirs, files in os.walk(path):
-        dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS)
+        if skipped is not None:
+            skipped.extend(os.path.join(root, d) for d in sorted(dirs) if d in SKIP_DIRS)
+        dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS and d != ".git")
         for name in sorted(files):
             yield os.path.join(root, name)
+
+
+def _decode(data):
+    """Return text, or None when the bytes are binary."""
+    if data.startswith((b"\xff\xfe", b"\xfe\xff")):
+        return data.decode("utf-16", errors="replace")
+    if b"\x00" in data[:8192]:
+        return None
+    return data.decode("utf-8-sig", errors="replace")
+
+
+def logical_lines(text, is_script):
+    """Yield (first line number, text), joining continued shell lines."""
+    start, parts = 1, []
+    for lineno, line in enumerate(text.splitlines(), 1):
+        if not parts:
+            start = lineno
+        body = line.rstrip()
+        if body.endswith("\\"):
+            parts.append(body[:-1])
+        elif is_script and body.endswith("|"):  # in docs this is a table row
+            parts.append(body)
+        else:
+            yield start, " ".join(parts + [line])
+            parts = []
+    if parts:
+        yield start, " ".join(parts)
 
 
 def audit(path):
@@ -136,54 +241,59 @@ def audit(path):
 
     findings = []
     files_scanned = 0
-    for filepath in iter_files(path):
+
+    def add(severity, label, filepath, file_type, line, text):
+        findings.append(
+            {
+                "severity": severity,
+                "label": label,
+                "file": filepath,
+                "file_type": file_type,
+                "line": line,
+                "text": text,
+            }
+        )
+
+    skipped = []
+    for filepath in iter_files(path, skipped):
         ext = os.path.splitext(filepath)[1].lower()
-        if ext in BINARY_EXEC_EXTS:
-            files_scanned += 1
-            findings.append(
-                {
-                    "severity": "reject",
-                    "label": "unexpected binary executable",
-                    "file": filepath,
-                    "file_type": "binary",
-                    "line": 0,
-                    "text": os.path.basename(filepath),
-                }
-            )
+        name = os.path.basename(filepath)
+        try:
+            with open(filepath, "rb") as f:
+                data = f.read()
+        except OSError as exc:
+            add("review", "unreadable file", filepath, "unknown", 0, str(exc))
             continue
-        if ext not in TEXT_EXTS:
+        text = _decode(data)
+        if ext in BINARY_EXEC_EXTS or (text is None and data.startswith(EXEC_MAGIC)):
+            files_scanned += 1
+            add("reject", "unexpected binary executable", filepath, "binary", 0, name)
+            continue
+        if ext in ASSET_EXTS:
             continue
         files_scanned += 1
-        file_type = "script" if ext in SCRIPT_EXTS else "doc"
-        try:
-            with open(filepath, encoding="utf-8", errors="replace") as f:
-                lines = f.readlines()
-        except OSError:
+        if text is None:
+            add("review", "unscanned binary file", filepath, "binary", 0, name)
             continue
-        for lineno, line in enumerate(lines, 1):
-            if INVISIBLE_RE.search(line):
-                findings.append(
-                    {
-                        "severity": "reject",
-                        "label": "invisible unicode / trojan source",
-                        "file": filepath,
-                        "file_type": file_type,
-                        "line": lineno,
-                        "text": repr(line.strip()[:120]),
-                    }
+        is_script = ext in SCRIPT_EXTS or text.startswith("#!")
+        file_type = "script" if is_script else "doc"
+        for lineno, line in logical_lines(text, is_script):
+            if has_suspicious_invisible(line):
+                add(
+                    "reject",
+                    "invisible unicode / trojan source",
+                    filepath,
+                    file_type,
+                    lineno,
+                    repr(line.strip()[:120]),
                 )
+            normalized = _normalize(line)
             for severity, label, pattern in PATTERNS:
-                if re.search(pattern, line, re.IGNORECASE):
-                    findings.append(
-                        {
-                            "severity": severity,
-                            "label": label,
-                            "file": filepath,
-                            "file_type": file_type,
-                            "line": lineno,
-                            "text": line.strip()[:160],
-                        }
-                    )
+                if re.search(pattern, normalized, re.IGNORECASE):
+                    add(severity, label, filepath, file_type, lineno, line.strip()[:160])
+    for directory in skipped:
+        add("review", "unscanned directory", directory, "directory", 0,
+            os.path.basename(directory))
 
     reject_count = sum(1 for f in findings if f["severity"] == "reject")
     review_count = sum(1 for f in findings if f["severity"] == "review")
