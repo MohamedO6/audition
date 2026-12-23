@@ -74,7 +74,7 @@ Say *"make me a launch video"* or *"اعمل لي براند لمشروعي"* �
 <td width="50%">
 
 ### 🔗 Skill Fusion Pipelines
-Need a 3D CAD model + studio render + promo video? Audition plans before it searches: it decomposes the goal into components, writes an explicit **Capability Map** (component → specialist skill → inputs/outputs → dependencies → quality gate, parallel vs. sequential, merge points), auditions the best skill **per component** across skills.sh and GitHub, and composes the winners under one story, one identity, and one rhythm — with a quality gate per component and for the whole. A launch video becomes script + animation + voice + music + editing, each a specialist, merged by design instead of stitched together.
+Need a 3D CAD model + studio render + promo video? Audition plans before it searches: it decomposes the goal into components, writes an explicit **Capability Map** (component → specialist skill → inputs/outputs → dependencies → quality gate, parallel vs. sequential, merge points), auditions the best skill **per component** across skills.sh and GitHub, and composes the winners under one story, one identity, and one rhythm — with a quality gate per component and for the whole. A launch video becomes script + animation + voice + music + editing, each a specialist, merged by design instead of stitched together. And the model **conducts** the orchestra: a state file tracks every component (pending/running/blocked/done/failed), every handoff is inspected before it feeds the next skill, failures climb a fixed recovery ladder (retry → swap → simplify → native → escalate), and the model decides alone on everything except missing requirements, direction changes, and irreversible actions.
 
 </td>
 </tr>
@@ -225,6 +225,7 @@ audition/
 │   ├── SKILL.md                     # Beginner Mode, Skill Fusion & 7-step loop
 │   ├── references/quality-bar.md    # Scored rubrics (Video, Audio, CAD/Image, Web/UI, Docs)
 │   ├── references/multi-skill-planning.md  # Capability Map, composition, two-level gate
+│   ├── references/orchestration.md  # Conductor protocol: state, handoffs, failure ladder
 │   └── scripts/                     # 6 stdlib-only Python scripts (zero pip deps)
 │       ├── audition.py              # Unified CLI
 │       ├── search_skills.py         # Registry search + local skill discovery

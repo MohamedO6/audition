@@ -11,7 +11,7 @@ ceiling permanently: the user simply asks for an outcome in their own language
 — no registry hunting, no prompt engineering, no guessing which skill is safe
 or good. Audition finds the best existing skills in the world for that exact
 job, proves they are safe and strong **on a miniature of the user's real
-task**, chains them when a request spans multiple domains (**Skill Fusion**),
+task**, chains them when a request spans multiple domains (**Skill Fusion**) and conducts them like an orchestra — state file, inspected handoffs, failure ladder, stop decision —
 verifies the deliverable through a scored quality gate, delivers an **Audition
 Scorecard**, and remembers both winners and disqualified skills.
 
@@ -56,6 +56,18 @@ Users should never need to know technical jargon ("AP242 STEP", "LUFS",
    gate, and honest overkill limits: `references/multi-skill-planning.md`.
    One skill for the whole task only when it is genuinely single-craft —
    justify that in the map.
+
+4. **Conduct, don't just collect.** With two or more components, the model
+   is the conductor: it tracks each component's state
+   (pending/running/blocked/done/failed) in a state file, inspects every
+   handoff before it feeds the next component (nothing weak crosses a
+   boundary), recovers failures by a fixed ladder (retry → swap performer
+   → simplify → native → escalate, max 3 attempts per component), manages
+   context and cost from the state file instead of memory, decides alone
+   on everything except missing core requirements, direction changes, and
+   irreversible or paid actions, and owns the stop decision. Full
+   protocol with state-file template and a worked example:
+   `references/orchestration.md`.
 
 ## The 7-step loop
 
