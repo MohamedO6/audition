@@ -1,6 +1,6 @@
 ---
 name: audition
-description: Learn how to learn — the one meta-skill that gives your agent every other skill on demand. Built for beginners and power users alike: just describe what you want in any language, without knowing which skills exist or how to prompt them. Audition translates vague requests into precise capability specs, decomposes multi-domain goals into a Skill Fusion pipeline, checks local memory and installed skills first, searches registries (skills.sh), security-audits candidates (shell, credentials, prompt injection, hidden Unicode, binaries), auditions finalists on a miniature of your actual task in a sandbox with automatic self-healing fallbacks, installs only the winner, delivers through a scored quality gate with a shareable Audition Scorecard, and remembers winners and failed skills forever.
+description: Learn how to learn — the one meta-skill that gives your agent every other skill on demand. Built for beginners and power users alike: just describe what you want in any language, without knowing which skills exist or how to prompt them. Audition translates vague requests into precise capability specs, decomposes multi-domain goals into a Skill Fusion pipeline, checks local memory and installed skills first, searches registries (skills.sh plus GitHub), security-audits candidates (shell, credentials, prompt injection, hidden Unicode, binaries), auditions finalists on a miniature of your actual task in a sandbox with automatic self-healing fallbacks, installs only the winner, delivers through a scored quality gate with a shareable Audition Scorecard, and remembers winners and failed skills forever.
 license: MIT
 ---
 
@@ -42,11 +42,20 @@ Users should never need to know technical jargon ("AP242 STEP", "LUFS",
 2. **Ask at most 1–2 crisp questions** ONLY if a core requirement is genuinely
    missing (e.g. product name or target format). Never interrogate the user;
    choose sensible, high-taste defaults for everything else.
-3. **Skill Fusion (multi-domain requests).** If the request requires multiple
-   capabilities (e.g. 3D CAD model → studio product render → promo video),
-   decompose it into an ordered capability pipeline, acquire and audition the
-   best skill for each missing stage, and chain the verified output of Stage N
-   as the input to Stage N+1.
+3. **Skill Fusion (multi-domain requests).** Great deliverables are rarely
+   one skill: a launch video is script + animation + voice + music +
+   editing, each a specialist craft. **Plan before searching** — decompose
+   the task into components, mark what needs a specialist skill vs. what you
+   do natively, write acceptance criteria per component and for the whole,
+   and produce an explicit **Capability Map** (component → candidate skill →
+   why → inputs/outputs → dependencies → quality gate; parallel vs.
+   sequential order; merge points). Then run the audition loop per
+   component, not per task, and compose the winners under one story, one
+   identity, and one rhythm so the result is bigger than the sum of its
+   parts. Full procedure, map template, worked example, two-level quality
+   gate, and honest overkill limits: `references/multi-skill-planning.md`.
+   One skill for the whole task only when it is genuinely single-craft —
+   justify that in the map.
 
 ## The 7-step loop
 
@@ -73,8 +82,17 @@ python3 scripts/audition.py search "<capability keywords>" --json --limit 8
 ```
 
 `search` wraps `npx skills find`, strips terminal ANSI codes, deduplicates
-candidates, and ranks by install count. If `npx` is unavailable, run
-`python3 scripts/audition.py doctor` to diagnose and report honestly.
+candidates, and ranks by install count. It also searches GitHub
+(`scripts/search_skills.py --source github|all`, stdlib `urllib.request`
+only): forks/archived filtered out, skill-topic repos prioritised, ranked
+by stars and recent activity, with automatic GitHub fallback when skills.sh
+returns few candidates. Stars and installs are different metrics — never
+mix them into one number; each candidate is tagged with its `source` and
+must pass the security gate below before any install or execution,
+GitHub-sourced included. An optional `GITHUB_TOKEN` env var raises GitHub
+rate limits and unlocks code search confirming a real `SKILL.md`. If `npx`
+is unavailable, run `python3 scripts/audition.py doctor` to diagnose and
+report honestly.
 
 ### 3. Security gate (mandatory before any install or execution)
 A skill is instructions plus scripts that run with full agent permissions.

@@ -74,7 +74,7 @@ Say *"make me a launch video"* or *"اعمل لي براند لمشروعي"* �
 <td width="50%">
 
 ### 🔗 Skill Fusion Pipelines
-Need a 3D CAD model + studio render + promo video? Audition decomposes multi-domain goals, auditions the best skill for each stage, and chains them together.
+Need a 3D CAD model + studio render + promo video? Audition plans before it searches: it decomposes the goal into components, writes an explicit **Capability Map** (component → specialist skill → inputs/outputs → dependencies → quality gate, parallel vs. sequential, merge points), auditions the best skill **per component** across skills.sh and GitHub, and composes the winners under one story, one identity, and one rhythm — with a quality gate per component and for the whole. A launch video becomes script + animation + voice + music + editing, each a specialist, merged by design instead of stitched together.
 
 </td>
 </tr>
@@ -188,7 +188,7 @@ python skills/audition/scripts/audition.py doctor
 # Step 1: Check memory, locally installed skills & failure cache
 python skills/audition/scripts/audition.py check "cad step stl" --json
 
-# Step 2: Search skills.sh and rank by adoption
+# Step 2: Search skills.sh (+ GitHub fallback) and rank by adoption
 python skills/audition/scripts/audition.py search "cad step stl" --json --limit 5
 
 # Step 3: Security-audit a candidate before installing
@@ -224,6 +224,7 @@ audition/
 ├── skills/audition/                 # Self-contained Agent Skill (`npx skills add`)
 │   ├── SKILL.md                     # Beginner Mode, Skill Fusion & 7-step loop
 │   ├── references/quality-bar.md    # Scored rubrics (Video, Audio, CAD/Image, Web/UI, Docs)
+│   ├── references/multi-skill-planning.md  # Capability Map, composition, two-level gate
 │   └── scripts/                     # 6 stdlib-only Python scripts (zero pip deps)
 │       ├── audition.py              # Unified CLI
 │       ├── search_skills.py         # Registry search + local skill discovery

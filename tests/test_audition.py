@@ -378,5 +378,164 @@ class TestSkillPackaging(unittest.TestCase):
         self.assertNotIn("eval(", src)
 
 
+# ------------------------------------------------------------- GitHub source
+import io
+import json
+import urllib.error
+from datetime import datetime, timezone
+
+from search_skills import (
+    GitHubSearchError,
+    collect,
+    merge_candidates,
+    search_github,
+)
+
+NOW = datetime(2026, 12, 23, tzinfo=timezone.utc)
+
+
+def _repo(full_name, stars=0, topics=None, fork=False, archived=False,
+          pushed_at="2026-12-20T00:00:00Z", description=""):
+    return {
+        "full_name": full_name,
+        "name": full_name.split("/")[1],
+        "stargazers_count": stars,
+        "topics": topics or [],
+        "fork": fork,
+        "archived": archived,
+        "pushed_at": pushed_at,
+        "description": description,
+        "html_url": f"https://github.com/{full_name}",
+    }
+
+
+class _FakeResponse(io.BytesIO):
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        self.close()
+        return False
+
+
+def _opener(payloads, captured=None):
+    """Mock urlopen: payloads maps path fragment -> dict or HTTPError code."""
+    def open_fn(request, timeout=None):
+        if captured is not None:
+            captured.append(request)
+        for fragment, payload in payloads.items():
+            if fragment in request.full_url:
+                if isinstance(payload, int):
+                    raise urllib.error.HTTPError(
+                        request.full_url, payload, "err", None, None)
+                return _FakeResponse(json.dumps(payload).encode())
+        raise AssertionError(f"unexpected URL {request.full_url}")
+    return open_fn
+
+
+REPO_PAYLOAD = {"items": [
+    _repo("big/generic", stars=5000),
+    _repo("someone/logo-skill", stars=120, topics=["agent-skills"]),
+    _repo("fork/logo-skill", stars=900, topics=["agent-skills"], fork=True),
+    _repo("old/logo-skill", stars=800, topics=["claude-skills"],
+          archived=True),
+    _repo("stale/skill-pack", stars=120, topics=["agent-skills"],
+          pushed_at="2024-01-01T00:00:00Z"),
+]}
+
+
+class TestGitHubSearch(unittest.TestCase):
+    def test_filters_forks_and_archived(self):
+        cands = search_github("logo", opener=_opener(
+            {"/search/repositories": REPO_PAYLOAD}), token="", now=NOW)
+        names = [c["owner_repo"] for c in cands]
+        self.assertNotIn("fork/logo-skill", names)
+        self.assertNotIn("old/logo-skill", names)
+
+    def test_skill_topic_and_recency_outrank_raw_stars(self):
+        cands = search_github("logo", opener=_opener(
+            {"/search/repositories": REPO_PAYLOAD}), token="", now=NOW)
+        names = [c["owner_repo"] for c in cands]
+        # topic match beats 5000 generic stars; fresh beats stale at tie
+        self.assertEqual(names[0], "someone/logo-skill")
+        self.assertLess(names.index("someone/logo-skill"),
+                        names.index("stale/skill-pack"))
+        self.assertLess(names.index("stale/skill-pack"),
+                        names.index("big/generic"))
+
+    def test_schema_tags_source_and_never_mixes_metrics(self):
+        cands = search_github("logo", opener=_opener(
+            {"/search/repositories": REPO_PAYLOAD}), token="", now=NOW)
+        c = cands[0]
+        self.assertEqual(c["source"], "github")
+        self.assertIsNone(c["installs"])
+        self.assertEqual(c["stars"], 120)
+        self.assertTrue(c["audit_required"])
+        self.assertEqual(c["install_command"],
+                         "npx skills add someone/logo-skill")
+
+    def test_no_token_means_no_code_search_and_no_auth_header(self):
+        captured = []
+        search_github("logo", opener=_opener(
+            {"/search/repositories": REPO_PAYLOAD}, captured),
+            token="", now=NOW)
+        self.assertEqual(len(captured), 2)  # two repo searches, no code search
+        self.assertNotIn("Authorization", captured[0].headers)
+
+    def test_token_enables_code_search_and_marks_skill_md(self):
+        captured = []
+        code_payload = {"items": [
+            {"repository": _repo("new/find", stars=5)}]}
+        cands = search_github("logo", opener=_opener(
+            {"/search/repositories": REPO_PAYLOAD,
+             "/search/code": code_payload}, captured),
+            token="sekret", now=NOW)
+        self.assertEqual(len(captured), 3)  # two repo + one code search
+        self.assertEqual(captured[0].headers["Authorization"],
+                         "Bearer sekret")
+        by_name = {c["owner_repo"]: c for c in cands}
+        self.assertTrue(by_name["new/find"]["has_skill_md"])
+        self.assertEqual(cands[0]["owner_repo"], "new/find")
+
+    def test_rate_limit_raises_clear_error(self):
+        with self.assertRaises(GitHubSearchError) as ctx:
+            search_github("logo", opener=_opener(
+                {"/search/repositories": 403}), token="", now=NOW)
+        self.assertIn("GITHUB_TOKEN", str(ctx.exception))
+
+    def test_merge_dedupes_by_owner_repo(self):
+        a = [{"owner_repo": "X/Y", "source": "skills.sh"}]
+        b = [{"owner_repo": "x/y", "source": "github"},
+             {"owner_repo": "p/q", "source": "github"}]
+        merged = merge_candidates(a, b)
+        self.assertEqual([c["owner_repo"] for c in merged], ["X/Y", "p/q"])
+
+    def test_fallback_when_skills_sh_results_low(self):
+        calls = []
+        out = collect(
+            "logo", source="skills.sh", limit=10,
+            skills_search=lambda q: [{"owner_repo": "a/b"}],
+            github_search=lambda q, limit: calls.append(q) or
+            [{"owner_repo": "c/d"}])
+        self.assertEqual(calls, ["logo"])
+        self.assertEqual([c["owner_repo"] for c in out], ["a/b", "c/d"])
+
+    def test_no_fallback_when_skills_sh_results_plenty(self):
+        out = collect(
+            "logo", source="skills.sh", limit=10,
+            skills_search=lambda q: [{"owner_repo": f"a/{i}"}
+                                     for i in range(5)],
+            github_search=lambda q, limit: self.fail("should not run"))
+        self.assertEqual(len(out), 5)
+
+    def test_github_failure_degrades_in_fallback(self):
+        def boom(q, limit):
+            raise GitHubSearchError("rate limit")
+        out = collect("logo", source="all", limit=10,
+                      skills_search=lambda q: [{"owner_repo": "a/b"}],
+                      github_search=boom)
+        self.assertEqual([c["owner_repo"] for c in out], ["a/b"])
+
+
 if __name__ == "__main__":
     unittest.main()
