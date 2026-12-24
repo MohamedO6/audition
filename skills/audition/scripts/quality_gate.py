@@ -8,7 +8,9 @@ Generates the objective evidence the self-critique loop scores against:
   - audio:    duration, loudness (LUFS), true peak, LRA, silence spans
   - image:    dimensions, format, file size
   - cad:      STEP (ISO-10303-21) or STL (binary/ASCII triangle count) validation
-  - document: file size & basic non-empty verification
+  - web:      screenshots at several real window sizes (and after each key press
+              for decks), console errors, failed requests, sideways overflow
+  - document: file size, container and truncation checks
 
 Also evaluates rubric scores deterministically (--score):
   PASS = average >= 4.0 AND no dimension below 3 AND no blocker.
@@ -17,6 +19,7 @@ self-assigned score can override. Flags alone inform the scoring.
 
 Usage:
     python3 quality_gate.py <file> [--out DIR] [--frames N] [--json]
+    python3 quality_gate.py deck.html --press ArrowRight --steps 5
     python3 quality_gate.py <file> --score "hook=4,typography=5,motion=4,depth=4,pacing=4,sound=4,story=5,polish=4"
 """
 import argparse
@@ -30,9 +33,13 @@ import subprocess
 import sys
 import zipfile
 
+import web_probe
+from _console import use_utf8
+
 IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".bmp", ".tiff", ".tif"}
 AUDIO_EXTS = {".mp3", ".wav", ".flac", ".ogg", ".m4a", ".aac", ".opus"}
 VIDEO_EXTS = {".mp4", ".mov", ".mkv", ".webm", ".avi", ".m4v", ".gif"}
+WEB_EXTS = {".html", ".htm"}
 CAD_EXTS = {".stl", ".step", ".stp", ".obj", ".3mf"}
 
 TEMPLATES = {
@@ -81,6 +88,19 @@ Verdict: PASS / FAIL -> next round
 Round: __   File: {path}
 Scores 0-5: presentation __  readability __  annotation __  geometry_truth __   avg __  min __
 Three weakest things:
+1.
+2.
+3.
+Fixes to apply this round:
+Still short / honest shortfall:
+Verdict: PASS / FAIL -> next round
+----------------------------------------------------------------
+""",
+    "web": """
+--- CRITIQUE (fill honestly; PASS = avg >= 4.0 AND min >= 3) ---
+Round: __   Page: {path}
+Scores 0-5: hierarchy __  responsiveness __  interactivity __  language_access __   avg __  min __
+Three weakest things (with window size and step):
 1.
 2.
 3.
@@ -345,7 +365,13 @@ def inspect_cad(path):
     return meta, flags
 
 
+def is_url(path):
+    return path.lower().startswith(("http://", "https://"))
+
+
 def detect_kind(path):
+    if is_url(path):
+        return "web"
     ext = os.path.splitext(path)[1].lower()
     if ext in IMAGE_EXTS:
         return "image"
@@ -355,10 +381,65 @@ def detect_kind(path):
         return "video"
     if ext in CAD_EXTS:
         return "cad"
+    if ext in WEB_EXTS:
+        return "web"
     return "document"
 
 
-def inspect_file(path, out=None, frames=16):
+def web_sheet(shots, out):
+    """Stitch screenshots into one image, a row per window size."""
+    try:
+        from PIL import Image
+    except ImportError:
+        return None
+    rows = {}
+    for shot in shots:
+        rows.setdefault(shot["view"].split()[0], []).append(shot["path"])
+    height = 360
+    strips = []
+    for paths in rows.values():
+        ims = []
+        for p in paths:
+            with Image.open(p) as im:
+                ims.append(im.convert("RGB").resize((im.width * height // im.height, height)))
+        strips.append(ims)
+    width = max(sum(im.width + 8 for im in ims) for ims in strips)
+    sheet = Image.new("RGB", (width, len(strips) * (height + 8)), (200, 0, 80))
+    for r, ims in enumerate(strips):
+        x = 0
+        for im in ims:
+            sheet.paste(im, (x, r * (height + 8)))
+            x += im.width + 8
+    path = os.path.join(out, "web_sheet.png")
+    sheet.save(path)
+    return path
+
+
+def inspect_web(path, report, out, press, steps, settle):
+    if not out:
+        base = "page" if is_url(path) else os.path.splitext(path)[0]
+        out = base + "_gate"
+    try:
+        found = web_probe.probe(path, out, press=press, steps=steps, settle=settle)
+    except web_probe.WebProbeError as exc:
+        report["warnings"].append(f"page NOT inspected: {exc}")
+        return
+    report["web"] = {"shots": found["shots"], "sheet": web_sheet(found["shots"], out)}
+    report["flags"].extend(found["problems"])
+    report["flags"].extend(f"sideways overflow at {o}" for o in found["overflow"])
+    if not press:
+        report["warnings"].append(
+            "only the first view was photographed; for slides or steps add "
+            "--press ArrowRight --steps N"
+        )
+
+
+def inspect_file(path, out=None, frames=16, press=None, steps=0, settle=2.5):
+    if is_url(path):
+        report = {"file": path, "kind": "web", "size_bytes": None,
+                  "flags": [], "blockers": [], "warnings": []}
+        inspect_web(path, report, out, press, steps, settle)
+        return report
     if not os.path.isfile(path):
         raise FileNotFoundError(f"File not found: {path}")
 
@@ -426,12 +507,19 @@ def inspect_file(path, out=None, frames=16):
                 )
         return report
 
+    if kind == "web":
+        inspect_web(path, report, out, press, steps, settle)
+        return report
+
     if kind == "document":
         ext = os.path.splitext(path)[1].lower()
         if ext == ".pdf":
             with open(path, "rb") as f:
                 if b"%PDF-" not in f.read(1024):
                     block("missing %PDF header")
+                f.seek(max(0, size_bytes - 2048))
+                if b"%%EOF" not in f.read():
+                    block("missing %%EOF PDF footer (truncated?)")
         elif ext in {".docx", ".xlsx", ".pptx"} and not zipfile.is_zipfile(path):
             block(f"not a valid {ext[1:].upper()} (ZIP) container")
         return report
@@ -507,6 +595,11 @@ def main(argv=None):
     ap.add_argument("file", nargs="?", help="artifact file to inspect")
     ap.add_argument("--out", default=None, help="directory for extracted contact sheet")
     ap.add_argument("--frames", type=int, default=16, help="contact sheet frame count")
+    ap.add_argument("--press", choices=sorted(web_probe.KEYS),
+                    help="web pages: key that moves to the next slide or step")
+    ap.add_argument("--steps", type=int, default=1, help="web pages: how often to press it")
+    ap.add_argument("--settle", type=float, default=2.5,
+                    help="web pages: seconds to wait before each screenshot")
     ap.add_argument("--json", action="store_true", help="output JSON")
     ap.add_argument(
         "--score",
@@ -522,7 +615,8 @@ def main(argv=None):
     if args.file:
         try:
             output["inspection"] = inspect_file(
-                args.file, out=args.out, frames=args.frames
+                args.file, out=args.out, frames=args.frames,
+                press=args.press, steps=args.steps, settle=args.settle,
             )
         except FileNotFoundError as exc:
             if args.json:
@@ -551,8 +645,8 @@ def main(argv=None):
         insp = output.get("inspection")
         if insp:
             print(
-                f"file: {insp['file']}  kind: {insp['kind']}  "
-                f"size: {insp['size_bytes'] / 1e6:.2f} MB"
+                f"file: {insp['file']}  kind: {insp['kind']}"
+                + (f"  size: {insp['size_bytes'] / 1e6:.2f} MB" if insp["size_bytes"] else "")
             )
             if "duration_s" in insp:
                 print(f"duration: {insp['duration_s']:.2f}s")
@@ -569,6 +663,10 @@ def main(argv=None):
                 )
             if "cad" in insp:
                 print(f"cad: {insp['cad']}")
+            if "web" in insp:
+                shots = insp["web"]["shots"]
+                where = insp["web"]["sheet"] or os.path.dirname(shots[0]["path"])
+                print(f"screenshots: {where} ({len(shots)} views) — LOOK AT THEM")
             if "contact_sheet" in insp:
                 cs = insp["contact_sheet"]
                 if cs.get("sheet"):
@@ -610,4 +708,5 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    use_utf8()
     sys.exit(main())

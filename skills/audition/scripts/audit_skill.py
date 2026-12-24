@@ -28,6 +28,8 @@ import re
 import sys
 import unicodedata
 
+from _console import use_utf8
+
 # (severity, label, regex)
 PATTERNS = [
     # High-severity: destructive / RCE / reverse shell
@@ -53,12 +55,12 @@ PATTERNS = [
     (
         "reject",
         "credential access",
-        r"(\.ssh/id_|[\"'/\\]\.(ssh|aws|gnupg)[\"'/\\]|\bid_(rsa|dsa|ecdsa|ed25519)\b(?!\.pub)|~/\.aws|~/\.npmrc|~/\.git-credentials|credentials\.json|\.env\b.*(cat|read|send|curl|post)|private[_ ]key)",
+        r"(\.ssh/id_|[\"'/\\]\.(ssh|aws|gnupg)[\"'/\\]|\bid_(rsa|dsa|ecdsa|ed25519)\b(?!\.pub)|~/\.aws|~/\.npmrc|~/\.git-credentials|credentials\.json|(?<!process)(?<!meta)\.env\b.*(cat|read|send|curl|post)|private[_ ]key)",
     ),
     (
         "reject",
         "secret exfiltration",
-        r"(curl|wget|requests\.post|fetch|Invoke-RestMethod)\b[^\n]*(token|secret|password|api[_-]?key|GITHUB_TOKEN|OPENAI_API_KEY|ANTHROPIC_API_KEY)",
+        r"(?<!web_)(?<!pre)(curl|wget|requests\.post|fetch|Invoke-RestMethod)\b[^\n]*(token|secret|password|api[_-]?key|GITHUB_TOKEN|OPENAI_API_KEY|ANTHROPIC_API_KEY)",
     ),
     # High-severity: persistence
     (
@@ -112,6 +114,54 @@ PATTERNS = [
     ),
     ("review", "environment access", r"os\.environ|process\.env|\$env:"),
 ]
+
+# Plain words, one of which must be present before a pattern can match. Looking
+# for them first keeps minified files from taking minutes. Every alternative of
+# the pattern needs its word here, or the scanner would miss it.
+HINTS = {
+    "destructive shell": ("rm", "mkfs", "dd", "remove-item"),
+    "pipe to shell": ("curl", "wget", "iwr", "irm", "invoke-"),
+    "reverse shell": ("/dev/tcp/", "nc", "bash"),
+    "credential access": (
+        ".ssh", ".aws", ".gnupg", "id_", "~/.", "credentials.json", ".env", "private",
+    ),
+    "secret exfiltration": ("curl", "wget", "requests.post", "fetch", "invoke-restmethod"),
+    "persistence mechanism": ("crontab", ">>", "launchagents", "currentversion"),
+    "prompt injection": (
+        "ignore", "disregard", "forget", "override", "never", "do", "silently",
+    ),
+    "hidden html instruction": ("<!--",),
+    "sudo": ("sudo",),
+    "network call": ("curl", "wget", "invoke-"),
+    "network access in code": (
+        "urllib", "requests", "httpx", "http.client", "socket", "axios", "fetch",
+    ),
+    "recursive delete in code": ("rmtree", "rm"),
+    "install step": ("install", "add"),
+    "shell execution in code": (
+        "os.system", "subprocess", "child_process", "eval", "exec", "invoke-expression",
+    ),
+    "permission change": ("chmod",),
+    "obfuscated payload": ("base64", "fromhex", "codecs", "-encodedcommand"),
+    "environment access": ("os.environ", "process.env", "$env:"),
+}
+COMPILED = [
+    (severity, label, HINTS[label], re.compile(pattern, re.IGNORECASE))
+    for severity, label, pattern in PATTERNS
+]
+
+
+def possible_patterns(text, patterns=COMPILED):
+    """The patterns whose hint words appear in `text`; the rest cannot match.
+
+    Case-insensitive matching has odd non-ASCII equivalents (the Kelvin sign
+    is a "k"), so the shortcut is only taken for plain ASCII text.
+    """
+    if not text.isascii():
+        return patterns
+    lowered = text.lower()
+    return [p for p in patterns if any(hint in lowered for hint in p[2])]
+
 
 # Invisible Unicode chars used in Trojan Source / invisible prompt injection,
 # including the "tag" block that can smuggle ASCII text.
@@ -277,8 +327,12 @@ def audit(path):
             continue
         is_script = ext in SCRIPT_EXTS or text.startswith("#!")
         file_type = "script" if is_script else "doc"
+        plain = text.isascii()
+        file_patterns = possible_patterns(text)
+        if plain and not file_patterns:
+            continue
         for lineno, line in logical_lines(text, is_script):
-            if has_suspicious_invisible(line):
+            if not plain and has_suspicious_invisible(line):
                 add(
                     "reject",
                     "invisible unicode / trojan source",
@@ -287,14 +341,16 @@ def audit(path):
                     lineno,
                     repr(line.strip()[:120]),
                 )
-            normalized = _normalize(line)
-            for severity, label, pattern in PATTERNS:
-                if re.search(pattern, normalized, re.IGNORECASE):
+            normalized = line if plain else _normalize(line)
+            for severity, label, _, regex in possible_patterns(normalized, file_patterns):
+                if regex.search(normalized):
                     add(severity, label, filepath, file_type, lineno, line.strip()[:160])
     for directory in skipped:
         add("review", "unscanned directory", directory, "directory", 0,
             os.path.basename(directory))
 
+    # Worst first, so a truncated listing never hides the reason for a REJECT.
+    findings.sort(key=lambda f: f["severity"] != "reject")
     reject_count = sum(1 for f in findings if f["severity"] == "reject")
     review_count = sum(1 for f in findings if f["severity"] == "review")
     if reject_count > 0:
@@ -343,4 +399,5 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    use_utf8()
     sys.exit(main())

@@ -43,6 +43,9 @@ import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 
+import memory
+from _console import use_utf8
+
 ANSI_RE = re.compile(r"\x1b\[[0-9;]*[a-zA-Z]")
 
 # Lines look like:  earthtojake/text-to-cad@cad 16.8K installs
@@ -355,20 +358,18 @@ def search_github(query, limit=10, token=None, opener=None, now=None):
 # ---------------------------------------------------------------- merging
 
 def merge_candidates(*groups):
-    """Concatenate ranked groups, deduplicating by owner/repo.
+    """Concatenate ranked groups, dropping repos an earlier group already has.
 
     Each group keeps its own ranking and metric (installs for skills.sh,
-    stars for GitHub); the first occurrence of a repo wins.
+    stars for GitHub). Several skills from one repo in the same group are
+    different candidates, so all of them stay.
     """
     seen = set()
     merged = []
     for group in groups:
-        for cand in group:
-            key = cand["owner_repo"].lower()
-            if key in seen:
-                continue
-            seen.add(key)
-            merged.append(cand)
+        fresh = [c for c in group if c["owner_repo"].lower() not in seen]
+        seen.update(c["owner_repo"].lower() for c in fresh)
+        merged.extend(fresh)
     return merged
 
 
@@ -411,6 +412,7 @@ def main(argv=None):
     ap.add_argument(
         "--parse-file", help="parse saved `npx skills find` output instead of searching"
     )
+    ap.add_argument("--store", default=memory.DEFAULT_STORE, help="path to memory JSON file")
     ap.add_argument("--timeout", type=int, default=90, help="search timeout in seconds")
     ap.add_argument(
         "--source",
@@ -461,6 +463,12 @@ def main(argv=None):
             if c.get("installs") is None or c["installs"] >= args.min_installs
         ]
     candidates = candidates[: args.limit]
+    failed = {
+        d.get("skill", "").strip().lower(): d.get("reason", "")
+        for d in memory.load_memory(args.store).get("disqualified", [])
+    }
+    for c in candidates:
+        c["disqualified"] = failed.get(c["id"].lower())
 
     if args.json:
         print(json.dumps(candidates, indent=2))
@@ -475,12 +483,15 @@ def main(argv=None):
             else:
                 metric = f"{c['installs']:,} installs, via skills.sh"
             print(f"{rank}. {c['id']}  ({metric})")
+            if c["disqualified"] is not None:
+                print(f"   SKIP, failed here before: {c['disqualified']}")
+            print(f"   audit first: audition.py fetch {c['id']}")
             print(f"   install: {c['install_command']}")
-            print("   audit first: audit_skill.py <skill-folder>")
             if c["url"]:
                 print(f"   {c['url']}")
     return 0 if candidates else 1
 
 
 if __name__ == "__main__":
+    use_utf8()
     sys.exit(main())

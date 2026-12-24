@@ -21,6 +21,8 @@ import os
 import re
 import sys
 
+from _console import use_utf8
+
 DEFAULT_STORE = os.path.join(".audition", "memory.json")
 TOKEN_RE = re.compile(r"[^\W_]+")  # any script, not just Latin
 # Words that say nothing about which capability is meant.
@@ -302,4 +304,5 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    use_utf8()
     sys.exit(main())

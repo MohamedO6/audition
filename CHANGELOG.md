@@ -2,6 +2,32 @@
 
 All notable changes to **audition** are documented here.
 
+## [1.2.0] - 2026-12-24
+
+Fixes found while using Audition to build a real 3D web presentation.
+
+### Added
+- **Web pages in the quality gate:** `gate page.html` (or a URL) opens the page in
+  Chrome, Chromium, or Edge at four window sizes and reports uncaught errors,
+  failed requests, and sideways overflow. `--press ArrowRight --steps N` walks
+  through a deck. Before this, HTML was only checked for not being empty.
+- **`fetch` command:** downloads a candidate for reading and auditing without
+  installing it, and refuses when the drive is nearly full. `fetch --clean`
+  removes the downloads.
+- Slides rubric in `quality-bar.md`, and rules for working from a user's source file.
+- `search` marks skills that already failed in this project.
+
+### Fixed
+- Scripts crashed on Windows when Arabic or other non-Latin text was printed to a pipe.
+- The security scan took minutes on repositories with many minified files.
+- `process.env` no longer counts as reading a `.env` file, and tool names such as
+  `web_fetch` no longer count as sending secrets.
+- `REJECT` findings are listed first; they could be buried under review notes.
+- Searching both sources kept only one skill per skills.sh repository.
+- Truncated PDF files passed the gate.
+- Running the scripts inside the skill's own folder now warns that memory would be
+  stored there.
+
 ## [1.1.1] - 2026-12-23
 
 ### Fixed

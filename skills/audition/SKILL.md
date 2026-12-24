@@ -19,6 +19,11 @@ Scorecard**, and remembers both winners and disqualified skills.
 > relative to this skill's directory (`skills/audition/`). Use `python3` on
 > macOS/Linux or `python` on Windows. All scripts use the Python standard
 > library only — zero `pip` installs required.
+>
+> **Run them from the user's project folder**, giving the full path to the
+> script: `python <skill-folder>/scripts/audition.py …`. Memory and trial
+> downloads go into `.audition/` of the current folder, so running from inside
+> the skill's folder puts them where the next project will not find them.
 
 ## When to run (and when to skip)
 
@@ -42,6 +47,10 @@ Users should never need to know technical jargon ("AP242 STEP", "LUFS",
 2. **Ask at most 1–2 crisp questions** ONLY if a core requirement is genuinely
    missing (e.g. product name or target format). Never interrogate the user;
    choose sensible, high-taste defaults for everything else.
+   When the user supplies a source (report, brief, dataset), every fact in the
+   deliverable comes from it. If they later send a revised source, compare the
+   two versions first and carry over what was *removed* as well as what was
+   added. A reference file from someone else shows style, not facts.
 3. **Skill Fusion (multi-domain requests).** Great deliverables are rarely
    one skill: a launch video is script + animation + voice + music +
    editing, each a specialist craft. **Plan before searching** — decompose
@@ -112,11 +121,16 @@ report honestly.
 A skill is instructions plus scripts that run with full agent permissions.
 **Never install or follow a candidate you have not audited and read.**
 
-Inspect candidate files (fetched into a temporary sandbox folder) with:
+Download a candidate without installing it, then audit the folder it prints:
 
 ```bash
+python3 scripts/audition.py fetch <owner/repo@skill>
 python3 scripts/audition.py audit <candidate-folder-or-SKILL.md> --json
 ```
+
+`fetch` makes a shallow copy under `.audition/trial/`, runs nothing from it,
+and stops if the drive is nearly full (`--out` picks another one).
+`fetch --clean` deletes the trial folder.
 
 Checks performed:
 - Destructive shell commands (POSIX & PowerShell), pipe-to-shell, reverse shells
@@ -157,8 +171,10 @@ verify, runs cleanly in this environment) **and** quality
   checks is acceptable — state that honestly.
 
 ### 5. Install only the winner
-Install the winning skill via `npx skills add owner/repo@skill`. Remove
-audition losers and temporary sandbox folders so the workspace stays clean.
+Install the winning skill via `npx skills add owner/repo@skill`. If the winner
+is guidance only (a `SKILL.md` with no scripts) and is needed just once, reading
+the audited copy is enough; do not install it. Remove audition losers with
+`audition.py fetch --clean` so the workspace stays clean.
 
 ### 6. Execute, inspect, score, improve — the quality gate
 Produce the real deliverable with the winning skill (or Skill Fusion pipeline),
@@ -178,7 +194,14 @@ deliver with: final artifact + Audition Scorecard (Markdown + optional SVG)
 ```bash
 python3 scripts/audition.py gate <output-file>
 python3 scripts/audition.py gate <output-file> --score "dim1=4,dim2=5,..."
+python3 scripts/audition.py gate <page.html or URL> --press ArrowRight --steps 5
 ```
+
+- **Web pages and web decks:** the gate opens the page in Chrome or Edge at four
+  window sizes, presses the key you name to reach each step, and reports errors.
+  Look at every screenshot: text covering a 3D scene or an image is something
+  only your eyes can catch. Raise `--settle` if a transition is still running.
+  After publishing, run it once more on the live URL.
 
 - **PASS = average ≥ 4.0 AND no dimension < 3 AND no technical blocker** (an
   empty, corrupt, or truncated file fails whatever its scores). One weak dimension fails the

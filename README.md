@@ -110,7 +110,7 @@ python skills/audition/scripts/audition.py doctor
 <summary><strong>Use the scripts yourself</strong></summary>
 
 They need Python 3.10+ and nothing else. Search also needs Node.js for `npx`,
-and media checks use FFmpeg when it is installed.
+`fetch` needs Git, media checks use FFmpeg, and web page checks use Chrome or Edge.
 
 ```bash
 # Diagnose local readiness (Python, npx, ffmpeg, Pillow, installed skills, memory)
@@ -122,7 +122,8 @@ python skills/audition/scripts/audition.py check "cad step stl" --json
 # Step 2: Search skills.sh (+ GitHub fallback)
 python skills/audition/scripts/audition.py search "cad step stl" --json --limit 5
 
-# Step 3: Security-audit a candidate before installing
+# Step 3: Download a candidate without installing it, then security-audit it
+python skills/audition/scripts/audition.py fetch owner/repo@skill
 python skills/audition/scripts/audition.py audit path/to/candidate --json
 
 # Step 4: Cache an environment/security disqualification
@@ -132,6 +133,9 @@ python skills/audition/scripts/audition.py memory disqualify owner/repo@skill \
 # Step 6: Inspect an artifact & compute deterministic PASS/FAIL verdict
 python skills/audition/scripts/audition.py gate output.mp4 \
   --score "hook=4,typography=5,motion=4,depth=4,pacing=4,sound=5,story=5,polish=4"
+
+# Step 6: Photograph a web deck at real window sizes, one step at a time
+python skills/audition/scripts/audition.py gate deck.html --press ArrowRight --steps 5
 
 # Step 6b: Generate a shareable Markdown + dark-mode SVG Scorecard
 python skills/audition/scripts/audition.py scorecard \

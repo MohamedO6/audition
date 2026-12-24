@@ -150,12 +150,30 @@ Verify with `ffprobe` + `loudnorm`/`volumedetect` and report the numbers.
 
 1. **Visual hierarchy & craft** — deliberate typography, cohesive palette,
    generous spacing, zero generic boilerplate feel.
-2. **Responsiveness & states** — works on desktop and mobile viewports;
+2. **Responsiveness & states** — works on desktop and mobile viewports,
+   including a real browser window. 1920×1080 leaves about 1920×870 under
+   the tabs and address bar, which is wider than 16:9, so a layout checked
+   only at 16:9 can have text sliding over the picture. Check every step
+   or slide, not just the first view;
    hover, focus, loading, empty, and error states are handled cleanly.
 3. **Interactivity & correctness** — real flows work end-to-end with
    zero console errors, broken links, or placeholder copy.
 4. **Language & accessibility** — user's language throughout (with proper
    `dir="rtl"` when needed), legible contrast, keyboard navigation.
+
+## Slides / presentation rubric (web, PPTX, PDF)
+
+1. **Fidelity** — exactly the number of slides asked for, and every number,
+   name, and unit matches the user's source. Anything you computed or
+   simulated yourself is labelled as yours, never passed off as theirs.
+2. **Legibility** — readable from the back of a room; one message per slide;
+   no text over a busy picture; nothing overlapping at the size it will be
+   shown.
+3. **Delivery** — forward, back, and impatient double presses all land on the
+   right slide; it still runs offline if the room has no network; a PDF
+   export has the right page count and no half-finished animation frames.
+4. **Craft** — motion explains something, consistent type and palette, none
+   of the usual template look.
 
 ## Documents / data / code rubric
 

@@ -27,6 +27,8 @@ import json
 import os
 import sys
 
+from _console import use_utf8
+
 
 def parse_candidate(spec):
     parts = [p.strip() for p in spec.split("|")]
@@ -321,4 +323,5 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    use_utf8()
     sys.exit(main())

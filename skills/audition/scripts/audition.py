@@ -5,6 +5,7 @@ Commands:
     doctor      Check local readiness (Python, npx, ffmpeg, Pillow, installed skills, memory)
     check       Look up capability in memory, local installed skills, and disqualifications
     search      Search skill registries (skills.sh) and rank by adoption
+    fetch       Download a candidate to read and audit, without installing it
     audit       Security-audit a candidate skill folder or SKILL.md
     gate        Inspect an output artifact and compute deterministic rubric PASS/FAIL
     memory      Manage remembered capabilities and disqualified skills
@@ -14,8 +15,10 @@ Usage:
     python3 audition.py doctor
     python3 audition.py check "cad 3d print" --json
     python3 audition.py search "cad step stl" --json
+    python3 audition.py fetch owner/repo@skill
     python3 audition.py audit path/to/skill --json
     python3 audition.py gate output.mp4 --score "hook=4,typography=5,..."
+    python3 audition.py gate page.html --press ArrowRight --steps 5
 """
 import argparse
 import importlib.util
@@ -30,10 +33,13 @@ if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
 import audit_skill
+import fetch_skill
 import memory
 import quality_gate
 import scorecard
 import search_skills
+import web_probe
+from _console import use_utf8
 
 
 def run_doctor(as_json=False, store_path=memory.DEFAULT_STORE):
@@ -48,6 +54,8 @@ def run_doctor(as_json=False, store_path=memory.DEFAULT_STORE):
             "ffmpeg": bool(shutil.which("ffmpeg")),
             "ffprobe": bool(shutil.which("ffprobe")),
             "pillow": has_pillow,
+            "git": bool(shutil.which("git")),
+            "browser": bool(web_probe.find_browser()),
         },
         "installed_skills_count": len(installed),
         "remembered_capabilities_count": len(mem.get("entries", [])),
@@ -121,7 +129,7 @@ def main(argv=None):
     )
     ap.add_argument(
         "command",
-        choices=["doctor", "check", "search", "audit", "gate", "memory", "scorecard"],
+        choices=["doctor", "check", "search", "fetch", "audit", "gate", "memory", "scorecard"],
         help="subcommand to run",
     )
     ap.add_argument("rest", nargs=argparse.REMAINDER)
@@ -129,6 +137,12 @@ def main(argv=None):
 
     cmd = args.command
     rest = args.rest
+    if os.path.realpath(os.getcwd()).startswith(os.path.realpath(os.path.dirname(HERE))):
+        print(
+            "warning: running inside the skill's own folder, so memory and downloads "
+            "will be stored here. Run it from the user's project folder instead.",
+            file=sys.stderr,
+        )
 
     if cmd == "doctor":
         p = argparse.ArgumentParser(prog="audition.py doctor")
@@ -147,6 +161,7 @@ def main(argv=None):
 
     dispatch = {
         "search": search_skills.main,
+        "fetch": fetch_skill.main,
         "audit": audit_skill.main,
         "gate": quality_gate.main,
         "memory": memory.main,
@@ -156,4 +171,5 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    use_utf8()
     sys.exit(main())
