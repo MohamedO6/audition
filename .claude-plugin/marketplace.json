@@ -6,7 +6,7 @@
       "name": "audition",
       "source": "./",
       "version": "1.2.0",
-      "description": "Learn how to learn: beginner zero-prompt mode, Skill Fusion pipelines, pre-install security & prompt-injection audit, miniature auditions with self-healing fallbacks, scored quality gate, and shareable Audition Scorecards."
+      "description": "Finds existing agent skills for a task, scans them for dangerous patterns, tries the best ones on a small version of the request, and installs only the winner. Includes a scored quality gate, a shareable scorecard, and per-project memory."
     }
   ]
 }

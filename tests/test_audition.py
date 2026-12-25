@@ -708,6 +708,11 @@ class TestSkillPackaging(unittest.TestCase):
                 data = json.load(f)
             self.assertEqual(data["name"], "audition")
 
+    def test_skill_and_readme_agree_on_the_trial_folder(self):
+        for path in (os.path.join(SKILL_DIR, "SKILL.md"), os.path.join(REPO_ROOT, "README.md")):
+            with open(path, encoding="utf-8") as f:
+                self.assertIn("trial folder is not a security sandbox", f.read().lower())
+
     def test_skill_md_passes_own_security_audit(self):
         r = audit(os.path.join(SKILL_DIR, "SKILL.md"))
         self.assertEqual(r["verdict"], "ADOPT")

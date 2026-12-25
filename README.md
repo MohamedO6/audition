@@ -23,7 +23,7 @@ Works with Claude Code, Cursor, OpenAI Codex, Antigravity, Windsurf and OpenCode
 ## See it work
 
 <p align="center">
-  <img src="assets/demo.gif" alt="Demo: an agent acquires skills to make a phone stand, a film and a song" width="880"><br>
+  <img src="assets/demo.webp" alt="Demo: an agent acquires skills to make a phone stand, a film and a song" width="880"><br>
   <sub><a href="assets/demo.mp4">Watch with sound (30 seconds)</a></sub>
 </p>
 

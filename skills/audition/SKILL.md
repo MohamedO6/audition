@@ -1,19 +1,18 @@
 ---
 name: audition
-description: "Learn how to learn — the one meta-skill that gives your agent every other skill on demand. Built for beginners and power users alike: just describe what you want in any language, without knowing which skills exist or how to prompt them. Audition translates vague requests into precise capability specs, decomposes multi-domain goals into a Skill Fusion pipeline, checks local memory and installed skills first, searches registries (skills.sh plus GitHub), security-audits candidates (shell, credentials, prompt injection, hidden Unicode, binaries), auditions finalists on a miniature of your actual task in a sandbox with automatic self-healing fallbacks, installs only the winner, delivers through a scored quality gate with a shareable Audition Scorecard, and remembers winners and failed skills forever."
+description: "Finds, checks, and tries out existing agent skills for a task, then installs the one that works. Use when the user wants a real artifact or specialized workflow (CAD, video, music, slide decks, web apps, spreadsheets, brand kits, or several of these together) and the agent lacks a strong skill for it, or when they ask to find, compare, or vet skills. Works from a plain request in any language: checks project memory and installed skills, searches skills.sh and GitHub, scans candidates for known dangerous patterns (shell, credentials, prompt injection, hidden Unicode, binaries), tries finalists on a small version of the task in a separate folder, falls back when one fails, scores the result through a quality gate, and remembers winners and failures for the project."
 license: MIT
 ---
 
 # Audition — the skill that gets skills
 
-Your agent's ceiling is the skills it already has. **Audition** removes that
-ceiling permanently: the user simply asks for an outcome in their own language
-— no registry hunting, no prompt engineering, no guessing which skill is safe
-or good. Audition finds the best existing skills in the world for that exact
-job, proves they are safe and strong **on a miniature of the user's real
-task**, chains them when a request spans multiple domains (**Skill Fusion**) and conducts them like an orchestra — state file, inspected handoffs, failure ladder, stop decision —
-verifies the deliverable through a scored quality gate, delivers an **Audition
-Scorecard**, and remembers both winners and disqualified skills.
+The user asks for an outcome in their own language. Audition finds existing
+skills for that job, scans them for known dangerous patterns, tries the best
+ones **on a miniature of the user's real task**, and installs only the winner.
+Requests that span several domains are split into components with one skill
+each (**Skill Fusion**). The result goes through a scored quality gate and is
+delivered with an **Audition Scorecard**, and the project remembers which
+skills won and which failed.
 
 > **Script paths:** All `scripts/...` and `references/...` paths below are
 > relative to this skill's directory (`skills/audition/`). Use `python3` on
@@ -38,7 +37,7 @@ Scorecard**, and remembers both winners and disqualified skills.
 ## Beginner Zero-Prompt Mode
 
 Users should never need to know technical jargon ("AP242 STEP", "LUFS",
-"WCAG AA", "motion curves") to get studio-grade results:
+"WCAG AA", "motion curves") to get a good result:
 
 1. **Translate the wish into a capability spec.** If the user says *"make me a
    launch video for my app"* or *"اعمل لي براند كامل لمشروعي"*, infer the
@@ -152,7 +151,11 @@ benign documentation false positive, stated explicitly).
 ### 4. Audition finalists on a miniature (with self-healing fallback)
 Never pick by stars or install counts alone. Run the top 2–3 vetted candidates
 on a **miniature version of the user's real task** (same output type, smaller
-scope) inside a clean sandbox folder with zero personal files or credentials.
+scope) inside a separate, empty trial folder with no personal files or
+credentials in it. **The trial folder is not a security sandbox:** code run there
+has the same access to the machine as any other command. Run a candidate's
+scripts only after the audit and after reading them, and use a container or VM
+if the host offers one.
 
 Score each miniature on **both** correctness (file parses, dimensions/totals
 verify, runs cleanly in this environment) **and** quality
@@ -241,8 +244,9 @@ python3 scripts/audition.py memory record "<precise capability>" \
 - **Deliver the outcome, not a list of links.** Searching, vetting, and
   chaining skills is your job; the user receives the finished, verified
   deliverable plus its Audition Scorecard.
-- **Never run unvetted skill code.** Audit first, sandbox the audition, keep
-  credentials and personal files out of the sandbox.
+- **Never run unvetted skill code.** Audit and read it first, try it in a
+  separate folder, and keep credentials and personal files out of that folder.
+  The folder limits mess, not access.
 - **Be transparent and fail safely.** Report fallbacks, disqualifications, and
   any honest shortfall after 3 rounds. Never install something dubious just to
   appear capable.

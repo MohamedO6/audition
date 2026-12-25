@@ -3,7 +3,7 @@
 Recorded locally in a single session. In each case the agent started with zero
 domain skills, searched `skills.sh` with `skills/audition/scripts/search_skills.py`,
 audited candidates with `skills/audition/scripts/audit_skill.py` plus a full
-manual read, installed the winner in a sandbox, executed the task, and verified
+manual read, installed the winner in a trial folder, executed the task, and verified
 the output with real measurements.
 
 ---

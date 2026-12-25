@@ -2,6 +2,14 @@
 
 All notable changes to **audition** are documented here.
 
+## [Unreleased]
+
+### Changed
+- `SKILL.md` now says what the README already said: the trial folder is not a
+  security sandbox. It no longer claims to prove skills safe or to remember forever.
+- Plainer wording in `SKILL.md` and the plugin descriptions.
+- The README demo is a sharper animated WebP, 2.1 MB instead of 5.4 MB.
+
 ## [1.2.0] - 2026-12-24
 
 Fixes found while using Audition to build a real 3D web presentation.
