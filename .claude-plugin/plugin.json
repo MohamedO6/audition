@@ -1,7 +1,7 @@
 {
   "name": "audition",
   "description": "Finds existing agent skills for a task, scans them for dangerous patterns, tries the best ones on a small version of the request, and installs only the winner. Includes a scored quality gate, a shareable scorecard, and per-project memory.",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "author": { "name": "Mohamed Tamer" },
   "license": "MIT",
   "repository": "https://github.com/MohamedO6/audition",

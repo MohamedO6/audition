@@ -2,7 +2,7 @@
 
 All notable changes to **audition** are documented here.
 
-## [Unreleased]
+## [1.2.1] - 2026-12-25
 
 ### Changed
 - `SKILL.md` now says what the README already said: the trial folder is not a
