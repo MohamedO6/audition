@@ -120,7 +120,7 @@ def download(candidate):
     for item in (reply or {}).get("files") or []:
         path, text = item.get("path"), item.get("contents")
         if isinstance(path, str) and isinstance(text, str):
-            files[path.replace("\\", "/")] = text
+            files[path] = text
     return files if "SKILL.md" in files else None
 
 
@@ -215,6 +215,7 @@ def save(files, folder):
     remove_tree(folder)
     root = os.path.realpath(folder)
     for path, text in files.items():
+        path = path.replace("\\", "/")
         target = os.path.realpath(os.path.join(root, path))
         if os.path.isabs(path) or ":" in path or not target.startswith(root + os.sep):
             continue
