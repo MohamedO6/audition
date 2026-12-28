@@ -27,6 +27,8 @@ import os
 import re
 import sys
 import unicodedata
+from bisect import bisect_right
+from itertools import accumulate
 
 from _console import use_utf8
 
@@ -161,6 +163,29 @@ def possible_patterns(text, patterns=COMPILED):
         return patterns
     lowered = text.lower()
     return [p for p in patterns if any(hint in lowered for hint in p[2])]
+
+
+def patterns_per_line(lines, patterns):
+    """For each line, the patterns whose hint words it has, in pattern order.
+
+    Same rule as possible_patterns, but hints are looked up in the whole file
+    at once, which is much faster than asking about every line.
+    """
+    result = [[] if line.isascii() else patterns for line in lines]
+    lowered = [line.lower() if line.isascii() else "" for line in lines]
+    whole = "\n".join(lowered)
+    starts = list(accumulate((len(line) + 1 for line in lowered), initial=0))
+    for pattern in patterns:
+        hits = set()
+        for hint in pattern[2]:
+            at = whole.find(hint)
+            while at >= 0:
+                row = bisect_right(starts, at) - 1
+                hits.add(row)
+                at = whole.find(hint, starts[row + 1])
+        for row in hits:
+            result[row].append(pattern)
+    return result
 
 
 # Invisible Unicode chars used in Trojan Source / invisible prompt injection,
@@ -331,7 +356,10 @@ def audit(path):
         file_patterns = possible_patterns(text)
         if plain and not file_patterns:
             continue
-        for lineno, line in logical_lines(text, is_script):
+        lines = list(logical_lines(text, is_script))
+        normalized = [line if plain else _normalize(line) for _, line in lines]
+        to_try = patterns_per_line(normalized, file_patterns)
+        for i, (lineno, line) in enumerate(lines):
             if not plain and has_suspicious_invisible(line):
                 add(
                     "reject",
@@ -341,9 +369,8 @@ def audit(path):
                     lineno,
                     repr(line.strip()[:120]),
                 )
-            normalized = line if plain else _normalize(line)
-            for severity, label, _, regex in possible_patterns(normalized, file_patterns):
-                if regex.search(normalized):
+            for severity, label, _, regex in to_try[i]:
+                if regex.search(normalized[i]):
                     add(severity, label, filepath, file_type, lineno, line.strip()[:160])
     for directory in skipped:
         add("review", "unscanned directory", directory, "directory", 0,
@@ -372,6 +399,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("path", help="path to skill directory or SKILL.md")
     ap.add_argument("--json", action="store_true", help="output JSON")
+    ap.add_argument("--all", action="store_true",
+                    help="print every finding (default: the first 3 of each kind, with a count)")
     args = ap.parse_args(argv)
 
     try:
@@ -391,10 +420,18 @@ def main(argv=None):
             f"(files scanned: {result['files_scanned']}, "
             f"reject: {result['summary']['reject']}, review: {result['summary']['review']})"
         )
+        root = args.path if os.path.isdir(args.path) else os.path.dirname(args.path)
+        groups = {}
         for f in result["findings"]:
-            loc = f"{f['file']}:{f['line']}" if f["line"] else f["file"]
-            print(f"  [{f['severity']}] {f['label']} ({f['file_type']}) — {loc}")
-            print(f"      {f['text']}")
+            groups.setdefault((f["severity"], f["label"]), []).append(f)
+        for (severity, label), found in groups.items():
+            # Every reason for a REJECT is printed; only review notes are cut short.
+            shown = found if args.all or severity == "reject" else found[:3]
+            print(f"  [{severity}] {label} x{len(found)}"
+                  + (f", first {len(shown)} (--all for the rest)" if len(shown) < len(found) else ""))
+            for f in shown:
+                where = os.path.relpath(f["file"], root or ".").replace(os.sep, "/")
+                print(f"      {where}{':' + str(f['line']) if f['line'] else ''}  {f['text'][:110]}")
     return {"ADOPT": 0, "REVIEW": 10, "REJECT": 20}[result["verdict"]]
 
 

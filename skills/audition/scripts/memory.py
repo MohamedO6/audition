@@ -24,6 +24,8 @@ import sys
 from _console import use_utf8
 
 DEFAULT_STORE = os.path.join(".audition", "memory.json")
+# Shared by all of the user's projects. Written only when --global is given.
+GLOBAL_STORE = os.path.join(os.path.expanduser("~"), ".audition", "memory.json")
 TOKEN_RE = re.compile(r"[^\W_]+")  # any script, not just Latin
 # Words that say nothing about which capability is meant.
 STOPWORDS = frozenset(
@@ -73,6 +75,24 @@ def load_memory(store_path=DEFAULT_STORE):
     except (OSError, json.JSONDecodeError):
         pass
     return {"version": 2, "entries": [], "disqualified": []}
+
+
+def recall(store_path=DEFAULT_STORE, global_path=None):
+    """Project memory plus the shared one. The project wins when they disagree."""
+    project, shared = load_memory(store_path), load_memory(global_path or GLOBAL_STORE)
+    merged = {"version": 2}
+    for kind, key in (("entries", "capability"), ("disqualified", "skill")):
+        known = {item.get(key, "").strip().lower() for item in project[kind]}
+        merged[kind] = project[kind] + [
+            item for item in shared[kind] if item.get(key, "").strip().lower() not in known]
+    # A skill that won here is usable here, whatever another project found.
+    winners = {e.get("skill", "").strip().lower() for e in project["entries"]}
+    here = {d.get("skill", "").strip().lower() for d in project["disqualified"]}
+    merged["disqualified"] = [
+        d for d in merged["disqualified"]
+        if d.get("skill", "").strip().lower() in here
+        or d.get("skill", "").strip().lower() not in winners]
+    return merged
 
 
 def save_memory(data, store_path=DEFAULT_STORE):
@@ -149,8 +169,8 @@ def is_disqualified(skill, store_path=DEFAULT_STORE):
     return None
 
 
-def lookup_capability(query, store_path=DEFAULT_STORE, limit=5):
-    data = load_memory(store_path)
+def lookup_capability(query, store_path=DEFAULT_STORE, limit=5, data=None):
+    data = data or load_memory(store_path)
     scored = []
     for entry in data["entries"]:
         # `why` is free-form rationale, so it is no evidence of a match.
@@ -199,6 +219,9 @@ def main(argv=None):
         "--score", type=float, default=None, help="quality-gate average score"
     )
 
+    p_rec.add_argument("--global", dest="everywhere", action="store_true",
+                       help="remember it for the user's other projects too")
+
     p_disq = sub.add_parser(
         "disqualify", help="remember a skill that failed audit or environment checks"
     )
@@ -210,6 +233,8 @@ def main(argv=None):
         choices=["environment", "security", "quality"],
         help="failure category",
     )
+    p_disq.add_argument("--global", dest="everywhere", action="store_true",
+                        help="skip it in the user's other projects too")
 
     p_lkp = sub.add_parser("lookup", help="find a remembered skill for a capability")
     p_lkp.add_argument("query", nargs="+", help="capability keywords")
@@ -221,6 +246,13 @@ def main(argv=None):
     p_rm.add_argument("capability", help="exact capability name to remove")
 
     args = ap.parse_args(argv)
+
+    if getattr(args, "everywhere", False):
+        if args.cmd == "record":
+            record_choice(args.capability, args.skill, args.why, verdict=args.verdict,
+                          score=args.score, store_path=GLOBAL_STORE)
+        else:
+            disqualify_skill(args.skill, args.reason, kind=args.kind, store_path=GLOBAL_STORE)
 
     if args.cmd == "record":
         entry = record_choice(

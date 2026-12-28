@@ -19,6 +19,7 @@ SCRIPTS_DIR = os.path.join(SKILL_DIR, "scripts")
 sys.path.insert(0, SCRIPTS_DIR)
 
 import audition
+import memory
 import fetch_skill
 import web_probe
 from audit_skill import PATTERNS, audit
@@ -43,6 +44,9 @@ from quality_gate import (
 )
 from scorecard import compute_summary, parse_candidate, parse_round, render_markdown, render_svg
 from search_skills import list_installed_skills, parse_find_output, parse_installs
+
+# Never read or write the real shared memory of whoever runs the tests.
+memory.GLOBAL_STORE = os.path.join(tempfile.gettempdir(), "audition-tests", "none.json")
 
 FIND_OUTPUT = """
 \x1b[36mInstall with npx skills add <owner/repo@skill>\x1b[0m

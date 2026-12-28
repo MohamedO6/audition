@@ -2,6 +2,37 @@
 
 All notable changes to **audition** are documented here.
 
+## [2.0.0] - 2026-12-28
+
+A better way to find skills, for far fewer tokens.
+
+### Added
+- **`scout` command:** searches skills.sh and GitHub with up to four phrasings at once,
+  reads about 16 skills in full, drops copies, scans the finalists, and prints a
+  shortlist of three in about 300 tokens. It ranks by how well a skill's own text fits
+  the task, keeps places for lesser-known skills, and names the API keys, programs and
+  MCP servers a skill mentions that may be missing.
+- **`rubric` command:** prints the scoring rules for one kind of output, so the agent
+  no longer reads all of them.
+- **Shared memory:** `memory record --global` and `memory disqualify --global` are
+  remembered across projects, in `~/.audition/memory.json`.
+- Three job sizes (quick, standard, showpiece), so small jobs skip the full process.
+- `benchmarks/discovery.py`, which compares `scout` with `npx skills find`.
+
+### Changed
+- **`SKILL.md` is less than half its former size**, and the two planning guides are now
+  one short file, `references/multi-skill.md`.
+- The second candidate is tried only if the first is weak, except for showpieces.
+- The agent asks before installing a skill for good, and scans the installed copy,
+  because installing downloads it again.
+- `audit` and `check` print less. Review notes stop after three of a kind (`--all` for
+  the rest). Reasons for a `REJECT` are always printed in full.
+- The security scan is faster, with the same findings.
+- Finding skills no longer needs Node.js.
+
+### Removed
+- `references/multi-skill-planning.md` and `references/orchestration.md`.
+
 ## [1.2.1] - 2026-12-25
 
 ### Changed

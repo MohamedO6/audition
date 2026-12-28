@@ -1,80 +1,22 @@
-# The quality bar — scored, inspected, iterated. Never "first attempt".
+# What good looks like
 
-A file that merely exists is a failed audition. Every output is judged
-against the rubric for its type, **scored dimension by dimension on the
-actual output** (frames you looked at, audio you measured, render you
-opened), and improved until it passes or the attempt limit is hit.
-"Correct" is the floor, not the bar. The bar is: *this visibly looks
-labored over by someone with taste.*
+`audition.py rubric <type>` prints the scoring rules and one section below, so there is
+no need to read this whole file.
 
-## Language rule (language-agnostic, hard)
+## scoring
 
-**Anyone, in any language, can use this skill.** Nothing in the loop
-assumes Arabic, English, or any other language:
+Score each point 0 to 5 on the output itself: frames you viewed, sound you measured, a
+page you opened. 5 = professional launch work. 4 = strong and shareable. 3 = competent,
+nothing broken. 2 = visibly rough. 1 = broken or a raw template. 0 = missing.
 
-- **Match the user's language** — in conversation and in every word
-  the audience sees or hears (on-screen text, captions, voiceover,
-  labels, lyrics). Detect it from the user's request; if they ask in
-  Arabic, deliver in Arabic; Spanish in, Spanish out.
-- **One consistent language per output**, unless the user explicitly
-  asks for bilingual. Random second-language flavour text reads as
-  unfinished in every culture.
-- **Render the script correctly**: proper shaping/RTL for Arabic,
-  Hebrew, Persian, Urdu; correct diacritics for Vietnamese, Polish,
-  Turkish; CJK fonts where needed. Missing glyphs (tofu), broken
-  shaping, or reversed RTL text are automatic quality-gate failures —
-  check the actual frames, in the actual script.
-- Numbers, dates, and units follow the user's locale conventions.
+Pass = average 4 or more and nothing below 3. Each round, write down the three weakest
+things with their time or place, fix at least the worst so the audience can tell, and
+look again. Three rounds at most, then deliver and name what is still weak.
 
-## Scoring anchors (0–5)
+Language: match the user's, everywhere the audience reads or hears it. Missing glyphs,
+unjoined Arabic or reversed right-to-left text fail the check.
 
-| Score | Meaning |
-|---|---|
-| **5** | Studio / launch-grade — indistinguishable from curated craft |
-| **4** | Strong, intentional, shareable — clear taste and polish |
-| **3** | Competent floor — works and reads cleanly, nothing broken |
-| **2** | Noticeably rough — cheap scene, awkward layout, audible flaw |
-| **1** | Broken or templated — slideshow, grey mesh, tofu glyphs, raw dump |
-| **0** | Missing or unusable |
-
-## The gate (mandatory, every deliverable)
-
-```text
-render v1
-loop up to 3 improvement rounds:
-    inspect   -> extract frames / open the render / measure the audio
-    score     -> fill the rubric below, honestly, per dimension (0–5)
-    critique  -> name the 3 weakest things, in writing, with timestamps
-    if PASS: break
-    fix at least the worst weakness (preferably all three), re-render
-deliver + report: final scores, what each round fixed, what still falls short
-```
-
-**PASS = average ≥ 4.0 AND no dimension below 3.** A single 2 fails the
-gate no matter how good the rest is — one cheap scene, one clipped word,
-one silent second is what the audience remembers.
-
-Hard rules of the gate:
-
-- **Never deliver v1.** Version one exists to be critiqued. Even if v1
-  "works", it goes through inspection and at least one scored critique.
-- **Inspect the artifact, not the source.** Extract frames across the
-  whole video (contact sheet, ≥1 frame per scene plus scene peaks),
-  view key frames at full resolution, probe loudness/duration, open the
-  render. Judging from code or intentions is a gate failure.
-- **Score against the rubric, not against effort.** "I spent long on
-  it" is not a dimension. If a frame looks templated, the score says so.
-- **Fixes must be visible.** Each round changes something the audience
-  can see/hear (scale, pacing, composition, sound), not just internals.
-- **Honest shortfall.** If 3 rounds do not reach PASS, deliver the best
-  version with the failing dimensions named plainly. Never inflate
-  scores to pass your own gate.
-- Use `scripts/quality_gate.py <file>` to generate the contact sheet,
-  technical probe (duration, resolution, loudness, silence, black
-  frames, CAD framing), and critique template, and `--score` to compute
-  a deterministic PASS/FAIL verdict.
-
-## Video / motion graphics rubric
+## video
 
 Score each 0–5. Anchors: 5 = product-ad / launch-film level,
 3 = competent but forgettable, 1 = slideshow with fades.
@@ -120,7 +62,7 @@ default-font-at-default-size text, centred-everything layouts, a second
 language sneaking in unasked, tofu/broken RTL shaping, mascot/cartoon
 filler instead of product proof, a scene that is >60% empty darkness.
 
-## Music / audio rubric
+## audio
 
 1. **Arrangement** — melody + harmony/pads + bass + rhythm, sections
    that build, breathe, resolve. Raw note dumps fail.
@@ -133,7 +75,7 @@ filler instead of product proof, a scene that is >60% empty darkness.
 
 Verify with `ffprobe` + `loudnorm`/`volumedetect` and report the numbers.
 
-## CAD / 3D / image rubric
+## 3d
 
 1. **Product-shot presentation** — chosen camera, studio gradient,
    key + fill light, specular highlight, soft contact shadow, context
@@ -146,7 +88,7 @@ Verify with `ffprobe` + `loudnorm`/`volumedetect` and report the numbers.
    framing / byte-exact binary STL); beauty never substitutes for
    correctness. Report the measurements.
 
-## Web / UI / app rubric
+## web
 
 1. **Visual hierarchy & craft** — deliberate typography, cohesive palette,
    generous spacing, zero generic boilerplate feel.
@@ -161,7 +103,7 @@ Verify with `ffprobe` + `loudnorm`/`volumedetect` and report the numbers.
 4. **Language & accessibility** — user's language throughout (with proper
    `dir="rtl"` when needed), legible contrast, keyboard navigation.
 
-## Slides / presentation rubric (web, PPTX, PDF)
+## slides
 
 1. **Fidelity** — exactly the number of slides asked for, and every number,
    name, and unit matches the user's source. Anything you computed or
@@ -175,7 +117,7 @@ Verify with `ffprobe` + `loudnorm`/`volumedetect` and report the numbers.
 4. **Craft** — motion explains something, consistent type and palette, none
    of the usual template look.
 
-## Documents / data / code rubric
+## docs
 
 1. **Formatting** — consistent styles, clear typographic hierarchy,
    zero layout overflow or orphan headings.
@@ -184,27 +126,3 @@ Verify with `ffprobe` + `loudnorm`/`volumedetect` and report the numbers.
 3. **Visual preview** — inspect rendered page images / screenshots, not
    just raw source.
 4. **Locale** — in the user's language, correctly shaped and localised.
-
-## Critique template (fill every round, keep with the deliverable)
-
-```text
-Round N — <file> — scores: hook _ typography _ motion _ depth _
-pacing _ sound _ story _ polish _  (avg _, min _)  PASS / FAIL
-Three weakest things (with timestamps):
-1. ...
-2. ...
-3. ...
-Fixes applied this round: ...
-Still short: ...
-```
-
-## Taste rules (all outputs)
-
-- No static slides pretending to be a video.
-- No dry cuts, no default fonts, no centred-everything without hierarchy.
-- No raw note dumps pretending to be music.
-- No grey renders pretending to be product shots.
-- No second language "for flavour". Match the user's language,
-  any language, rendered correctly.
-- If it would embarrass the user in front of their audience, it has not
-  passed, however correct it is.

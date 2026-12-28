@@ -29,7 +29,8 @@ python -m unittest discover -s tests -v
   tests for both true positives and false-positive edge cases).
 - **New rubric types** in `skills/audition/references/quality-bar.md` and
   corresponding inspection checks in `skills/audition/scripts/quality_gate.py`.
-- **Registry adapters** in `skills/audition/scripts/search_skills.py`.
+- **Ranking and registries** in `skills/audition/scripts/scout.py`. Run
+  `benchmarks/discovery.py` before and after, and report both.
 - **End-to-end examples** in `examples/` showing real before/after auditions
   with verified outputs.
 
