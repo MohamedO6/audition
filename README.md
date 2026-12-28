@@ -10,9 +10,9 @@
 </p>
 
 **The most-installed skill is not always the one that works on your machine.**
-Audition is an agent skill that finds candidates for a task, scans them for
-dangerous code, tries the best ones on a small version of your request, and
-installs only the winner. You ask for the result, in any language.
+Audition is an agent skill that reads candidate skills in full, scans them for
+dangerous code, tries the best one on a small version of your request, and scores
+the result before you get it. You ask for the result, in any language.
 
 ```bash
 npx skills add MohamedO6/audition
@@ -49,25 +49,69 @@ In two of the three, the most popular skill could not run, so the next one was t
 
 [Read the full walkthrough](examples/DEMO.md), including what it does not prove.
 
+## Finding the right skill
+
+Most skill search shows you names and install counts. Audition's `scout` command
+searches skills.sh and GitHub with several phrasings at once, reads about 16 skills
+from start to finish, drops copies, scans the finalists, and prints three. That
+reading happens in a script, so it costs your agent about 300 tokens instead of roughly 50,000.
+
+```text
+$ audition.py scout "3d printable cad step stl" "parametric cad model" "openscad design"
+1. earthtojake/text-to-cad@cad | fit 75% | 17K installs | scan REVIEW | 3.8K tokens
+   Designs and edits 3D CAD - parametric parts, assemblies, mechanisms and 2D cut profiles…
+   flags: install step x1
+2. …
+```
+
+We compared it with `npx skills find`, the search behind Vercel's popular
+[`find-skills`](https://github.com/vercel-labs/skills), on 12 tasks that were not used
+to tune it (28 December 2026):
+
+| | `npx skills find` | `scout` |
+|---|---|---|
+| Top-3 results that do the job | 18 of 36 | **25 of 36** |
+| First result does the job | 7 of 12 | **10 of 12** |
+| Text the agent has to read | about 1,800 tokens | **about 290 tokens** |
+| Median time | 8.8 s | 7.6 s |
+
+Read this as a small test, not a verdict. Claude graded the 60 results from their
+descriptions without seeing which tool found them, `scout` got three phrasings where
+`find` got one, and registries change daily. `find-skills` also tells the agent to
+check results further, which this does not measure.
+[Run it yourself](benchmarks/discovery.py).
+
+| | `find-skills` | Audition |
+|---|---|---|
+| Searches | skills.sh | skills.sh and GitHub |
+| Chooses by | Installs, stars, source, audit status | What each skill says in full, then popularity |
+| Lesser-known skills | Told to be cautious under 100 installs | Places kept for them, and marked |
+| Security check | Audit status on skills.sh, and suggests the user reviews the source | Scans the files locally, then the agent reads them |
+| Notices missing API keys and programs | No | Yes, by name |
+| Tries the skill on your task | No | Yes |
+| Checks the final result | No | Yes, scored |
+| Remembers what worked or failed | No | Yes, per project or everywhere |
+
+If you only want to look up a skill, `find-skills` is simpler and is enough.
+
 ## How it works
 
 ```mermaid
 flowchart LR
-    A[Check memory] --> B[Search] --> C[Security scan] --> D[Try on a<br/>small task] --> E[Install<br/>the winner] --> F[Quality gate] --> G[Remember]
+    A[Check memory] --> B[Scout:<br/>search and read] --> C[Security scan] --> D[Try on a<br/>small task] --> E[Make it] --> F[Quality gate] --> G[Remember]
     D -. "fails: next candidate" .-> D
     F -. "weak: improve, up to 3 rounds" .-> F
 ```
 
 1. **Check memory.** A skill that already won a similar task is reused. One that failed here is skipped.
-2. **Search.** Candidates come from [skills.sh](https://skills.sh), with GitHub as a second source.
-3. **Scan.** Every candidate is checked before anything is installed or run.
-4. **Try.** Finalists do a small version of your task in a clean folder.
+2. **Scout.** Candidates are read in full and ranked by how well they fit, with popularity as a tie-breaker.
+3. **Scan.** Finalists are checked before anything is installed or run.
+4. **Try.** The best one does a small version of your task. The next is tried only if the first is weak. For high-stakes work, two or three compete.
 5. **Deliver.** The result is inspected and scored. It passes at an average of 4 out of 5 with nothing below 3. A corrupt or empty file fails whatever its score.
 
-Bigger requests are split up. A launch video can use one skill each for script,
-animation, voice and music, with a check at every handoff.
-See [planning](skills/audition/references/multi-skill-planning.md) and
-[orchestration](skills/audition/references/orchestration.md).
+Audition asks before it installs a skill for good. Bigger requests are split up: a
+launch video can use one skill each for script, animation, voice and music, with a
+check at every handoff. See [jobs that need several skills](skills/audition/references/multi-skill.md).
 
 ## Security scan
 
@@ -89,8 +133,12 @@ skill is safe, so the agent is still told to read it.
   inspect and remember. Trying candidates and scoring quality are the agent's work.
 - **The trial folder is not a security sandbox.** It keeps your files out of the
   way, but code in it runs on your machine.
-- **Memory belongs to the project.** It lives in `.audition/memory.json`.
-- **The first run is slower.** Trying skills costs time and tokens.
+- **Memory belongs to the project.** It lives in `.audition/memory.json`. Choices saved
+  with `--global` go in `~/.audition/` and are shared by your projects.
+- **Your search words leave your machine.** They go to skills.sh and GitHub, so the
+  agent is told to keep private names out of them.
+- **It costs less than it did, not nothing.** Version 2 loads less than half the
+  instructions of version 1, but trying a skill still takes time and tokens.
 
 <details>
 <summary><strong>Other ways to install</strong></summary>
@@ -109,7 +157,7 @@ python skills/audition/scripts/audition.py doctor
 <details>
 <summary><strong>Use the scripts yourself</strong></summary>
 
-They need Python 3.10+ and nothing else. Search also needs Node.js for `npx`,
+They need Python 3.10+ and nothing else. Installing a skill needs Node.js for `npx`,
 `fetch` needs Git, media checks use FFmpeg, and web page checks use Chrome or Edge.
 
 ```bash
@@ -119,16 +167,19 @@ python skills/audition/scripts/audition.py doctor
 # Step 1: Check memory, locally installed skills & failure cache
 python skills/audition/scripts/audition.py check "cad step stl" --json
 
-# Step 2: Search skills.sh (+ GitHub fallback)
-python skills/audition/scripts/audition.py search "cad step stl" --json --limit 5
+# Step 2: Search, read, compare and scan candidates, and print a shortlist
+python skills/audition/scripts/audition.py scout "cad step stl" "parametric cad model"
 
-# Step 3: Download a candidate without installing it, then security-audit it
+# Step 3: Security-audit any skill folder, or download one without installing it
+python skills/audition/scripts/audition.py audit path/to/candidate
 python skills/audition/scripts/audition.py fetch owner/repo@skill
-python skills/audition/scripts/audition.py audit path/to/candidate --json
 
 # Step 4: Cache an environment/security disqualification
 python skills/audition/scripts/audition.py memory disqualify owner/repo@skill \
   --kind environment --reason "headless Chrome unavailable"
+
+# Step 5: Print what good looks like for video, audio, 3d, web, slides or docs
+python skills/audition/scripts/audition.py rubric video
 
 # Step 6: Inspect an artifact & compute deterministic PASS/FAIL verdict
 python skills/audition/scripts/audition.py gate output.mp4 \

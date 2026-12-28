@@ -4,9 +4,11 @@
 Commands:
     doctor      Check local readiness (Python, npx, ffmpeg, Pillow, installed skills, memory)
     check       Look up capability in memory, local installed skills, and disqualifications
-    search      Search skill registries (skills.sh) and rank by adoption
+    scout       Search, read, compare and scan candidates in one step; print a shortlist
+    search      List raw search results from skills.sh and GitHub
     fetch       Download a candidate to read and audit, without installing it
     audit       Security-audit a candidate skill folder or SKILL.md
+    rubric      Print what good looks like for one kind of output
     gate        Inspect an output artifact and compute deterministic rubric PASS/FAIL
     memory      Manage remembered capabilities and disqualified skills
     scorecard   Generate a shareable Markdown + SVG Audition Scorecard
@@ -14,6 +16,7 @@ Commands:
 Usage:
     python3 audition.py doctor
     python3 audition.py check "cad 3d print" --json
+    python3 audition.py scout "cad step stl" "parametric cad model"
     python3 audition.py search "cad step stl" --json
     python3 audition.py fetch owner/repo@skill
     python3 audition.py audit path/to/skill --json
@@ -37,6 +40,7 @@ import fetch_skill
 import memory
 import quality_gate
 import scorecard
+import scout
 import search_skills
 import web_probe
 from _console import use_utf8
@@ -67,7 +71,7 @@ def run_doctor(as_json=False, store_path=memory.DEFAULT_STORE):
     else:
         print(f"Audition Doctor — Python {report['python']} ({report['os']})")
         for tool, ok in report["tools"].items():
-            mark = "OK" if ok else "missing (optional)" if tool != "npx" else "missing (needed for skills.sh search)"
+            mark = "OK" if ok else "missing (optional)" if tool != "npx" else "missing (needed only to install skills)"
             print(f"  - {tool:8s}: {mark}")
         print(f"  - local skills installed : {report['installed_skills_count']}")
         print(f"  - remembered capabilities: {report['remembered_capabilities_count']}")
@@ -76,7 +80,8 @@ def run_doctor(as_json=False, store_path=memory.DEFAULT_STORE):
 
 
 def run_check(query, as_json=False, store_path=memory.DEFAULT_STORE):
-    remembered = memory.lookup_capability(query, store_path=store_path)
+    known = memory.recall(store_path)
+    remembered = memory.lookup_capability(query, data=known)
     installed = search_skills.list_installed_skills()
     matching_installed = []
     for s in installed:
@@ -84,8 +89,7 @@ def run_check(query, as_json=False, store_path=memory.DEFAULT_STORE):
         if ratio >= memory.MATCH_FLOOR:
             matching_installed.append({**s, "match": round(ratio, 2)})
     matching_installed.sort(key=lambda s: -s["match"])
-    mem = memory.load_memory(store_path)
-    disqualified = mem.get("disqualified", [])
+    disqualified = known["disqualified"]
     rejected_ids = {d.get("skill", "").strip().lower() for d in disqualified}
     # Partial matches are listed as hints; only a strong, current one is
     # reason enough not to search.
@@ -105,20 +109,35 @@ def run_check(query, as_json=False, store_path=memory.DEFAULT_STORE):
     }
     if as_json:
         print(json.dumps(result, indent=2))
-    else:
-        print(f"Capability check: {query}")
-        if remembered:
-            print("Remembered winners:")
-            for r in remembered:
-                print(f"  - {r['capability']} -> {r['skill']} ({r['updated_at']})")
-        if matching_installed:
-            print("Matching locally installed skills:")
-            for s in matching_installed:
-                print(f"  - {s['name']} ({s['path']})")
-        if not skip_search:
-            print("No strong local match — proceed to Step 2 (search registries).")
-        if disqualified:
-            print(f"Disqualified cache ({len(disqualified)} skill(s) will be skipped).")
+        return 0
+    print(f"skip_search: {'yes' if skip_search else 'no, scout for it'}")
+    for r in remembered[:3]:
+        notes = [f"match {r['match']:.0%}"]
+        if r.get("quality_score") is not None:
+            notes.append(f"scored {r['quality_score']}")
+        if r["stale"]:
+            notes.append("old, try it again")
+        if r["skill"].strip().lower() in rejected_ids:
+            notes.append("failed since")
+        print(f"remembered: {r['skill']} for {r['capability']} ({', '.join(notes)})")
+    for s in matching_installed[:3]:
+        print(f"installed: {s['name']} (match {s['match']:.0%}) {s['path']}")
+    if disqualified:
+        print(f"{len(disqualified)} skill(s) that failed before will be left out")
+    return 0
+
+
+def run_rubric(kind):
+    """Print the scoring rules and one rubric, not the whole reference file."""
+    path = os.path.join(os.path.dirname(HERE), "references", "quality-bar.md")
+    with open(path, encoding="utf-8") as f:
+        parts = f.read().split("\n## ")[1:]
+    sections = {title: body.strip() for title, _, body in (p.partition("\n") for p in parts)}
+    kinds = [title for title in sections if title != "scoring"]
+    if kind not in kinds:
+        print(f"error: choose one of: {', '.join(kinds)}", file=sys.stderr)
+        return 2
+    print(f"{sections['scoring']}\n\n{kind}\n\n{sections[kind]}")
     return 0
 
 
@@ -129,7 +148,8 @@ def main(argv=None):
     )
     ap.add_argument(
         "command",
-        choices=["doctor", "check", "search", "fetch", "audit", "gate", "memory", "scorecard"],
+        choices=["doctor", "check", "scout", "search", "fetch", "audit", "rubric", "gate",
+                 "memory", "scorecard"],
         help="subcommand to run",
     )
     ap.add_argument("rest", nargs=argparse.REMAINDER)
@@ -159,7 +179,13 @@ def main(argv=None):
         a = p.parse_args(rest)
         return run_check(" ".join(a.query), as_json=a.json, store_path=a.store)
 
+    if cmd == "rubric":
+        p = argparse.ArgumentParser(prog="audition.py rubric")
+        p.add_argument("kind", help="video, audio, 3d, web, slides or docs")
+        return run_rubric(p.parse_args(rest).kind)
+
     dispatch = {
+        "scout": scout.main,
         "search": search_skills.main,
         "fetch": fetch_skill.main,
         "audit": audit_skill.main,

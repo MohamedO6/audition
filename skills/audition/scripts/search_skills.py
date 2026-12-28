@@ -465,7 +465,7 @@ def main(argv=None):
     candidates = candidates[: args.limit]
     failed = {
         d.get("skill", "").strip().lower(): d.get("reason", "")
-        for d in memory.load_memory(args.store).get("disqualified", [])
+        for d in memory.recall(args.store)["disqualified"]
     }
     for c in candidates:
         c["disqualified"] = failed.get(c["id"].lower())
